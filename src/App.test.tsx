@@ -3,5 +3,5 @@ import App from './App';
 
 test('renders the app name', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { name: 'Trip Quest' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'TripUs' })).toBeInTheDocument();
 });

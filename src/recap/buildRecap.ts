@@ -93,6 +93,6 @@ export async function shareRecap(trip: Trip) {
     const blob = await getPhoto(id);
     if (blob) images[id] = await blobToDataUrl(await resizeImage(blob, RECAP_MAX));
   }
-  const name = `${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-quest-recap.html`;
+  const name = `${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-tripus-recap.html`;
   await shareOrDownload(new File([buildRecapHtml(trip, images)], name, { type: 'text/html' }));
 }

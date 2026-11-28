@@ -30,17 +30,17 @@ export function parseBackup(text: string): Backup {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('Not a Trip Quest backup');
+    throw new Error('Not a TripUs backup');
   }
   const ok = data?.version === BACKUP_VERSION && Array.isArray(data.trip?.places) && Array.isArray(data.trip?.players)
     && typeof data.photos === 'object' && data.photos !== null;
-  if (!ok) throw new Error('Not a Trip Quest backup');
+  if (!ok) throw new Error('Not a TripUs backup');
   return data as Backup;
 }
 
 export async function exportBackup(trip: Trip) {
   const date = new Date().toISOString().slice(0, 10);
-  const name = `trip-quest-${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.json`;
+  const name = `tripus-${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.json`;
   await shareOrDownload(new File([JSON.stringify(await makeBackup(trip))], name, { type: 'application/json' }));
 }
 

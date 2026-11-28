@@ -32,8 +32,8 @@ test('export then import restores the trip and every photo', async () => {
 
 test('rejects files that are not a backup, and leaves the trip alone', async () => {
   await saveTrip(trip('x', 'y'));
-  expect(() => parseBackup('{"hello":1}')).toThrow('Not a Trip Quest backup');
-  expect(() => parseBackup('not json')).toThrow('Not a Trip Quest backup');
-  await expect(importBackup(new File(['{"version":99}'], 'b.json'))).rejects.toThrow('Not a Trip Quest backup');
+  expect(() => parseBackup('{"hello":1}')).toThrow('Not a TripUs backup');
+  expect(() => parseBackup('not json')).toThrow('Not a TripUs backup');
+  await expect(importBackup(new File(['{"version":99}'], 'b.json'))).rejects.toThrow('Not a TripUs backup');
   expect((await loadTrip())?.id).toBe('t');
 });

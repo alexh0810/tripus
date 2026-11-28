@@ -1,8 +1,8 @@
-# Trip Quest Master Implementation Plan
+# TripUs Master Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the Trip Quest phone web app: project scaffold, data model, on-device storage, trip rules, address lookup, photo resizing, recap file, backup, installable app shell and hosting. The UI half lives in `docs/superpowers/plans/2026-11-28-trip-quest-ui.md`.
+**Goal:** Build the TripUs phone web app: project scaffold, data model, on-device storage, trip rules, address lookup, photo resizing, recap file, backup, installable app shell and hosting. The UI half lives in `docs/superpowers/plans/2026-11-28-trip-quest-ui.md`.
 
 **Architecture:** React + Vite single-page app. All state lives in one `Trip` object plus photo blobs in IndexedDB (via `idb-keyval`), exposed to screens through a `TripProvider` context and the `useTrip()` hook. Pure functions in `src/model/rules.ts` hold every game rule so they can be unit tested without React.
 
@@ -107,7 +107,7 @@ import '@testing-library/jest-dom/vitest';
 `src/App.tsx`:
 ```tsx
 export default function App() {
-  return <h1>Trip Quest</h1>;
+  return <h1>TripUs</h1>;
 }
 ```
 Delete `src/App.css` and `src/assets/react.svg`, and remove their imports from `src/main.tsx` if present.
@@ -124,7 +124,7 @@ import App from './App';
 
 test('renders the app name', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { name: 'Trip Quest' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'TripUs' })).toBeInTheDocument();
 });
 ```
 
@@ -980,9 +980,9 @@ test('export then import restores the trip and every photo', async () => {
 
 test('rejects files that are not a backup, and leaves the trip alone', async () => {
   await saveTrip(trip('x', 'y'));
-  expect(() => parseBackup('{"hello":1}')).toThrow('Not a Trip Quest backup');
-  expect(() => parseBackup('not json')).toThrow('Not a Trip Quest backup');
-  await expect(importBackup(new File(['{"version":99}'], 'b.json'))).rejects.toThrow('Not a Trip Quest backup');
+  expect(() => parseBackup('{"hello":1}')).toThrow('Not a TripUs backup');
+  expect(() => parseBackup('not json')).toThrow('Not a TripUs backup');
+  await expect(importBackup(new File(['{"version":99}'], 'b.json'))).rejects.toThrow('Not a TripUs backup');
   expect((await loadTrip())?.id).toBe('t');
 });
 ```
@@ -1067,17 +1067,17 @@ export function parseBackup(text: string): Backup {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('Not a Trip Quest backup');
+    throw new Error('Not a TripUs backup');
   }
   const ok = data?.version === BACKUP_VERSION && Array.isArray(data.trip?.places) && Array.isArray(data.trip?.players)
     && typeof data.photos === 'object' && data.photos !== null;
-  if (!ok) throw new Error('Not a Trip Quest backup');
+  if (!ok) throw new Error('Not a TripUs backup');
   return data as Backup;
 }
 
 export async function exportBackup(trip: Trip) {
   const date = new Date().toISOString().slice(0, 10);
-  const name = `trip-quest-${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.json`;
+  const name = `tripus-${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.json`;
   await shareOrDownload(new File([JSON.stringify(await makeBackup(trip))], name, { type: 'application/json' }));
 }
 
@@ -1279,7 +1279,7 @@ export async function shareRecap(trip: Trip) {
     const blob = await getPhoto(id);
     if (blob) images[id] = await blobToDataUrl(await resizeImage(blob, RECAP_MAX));
   }
-  const name = `${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-quest-recap.html`;
+  const name = `${trip.destination.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-tripus-recap.html`;
   await shareOrDownload(new File([buildRecapHtml(trip, images)], name, { type: 'text/html' }));
 }
 ```
@@ -1301,7 +1301,7 @@ git commit -m "Add recap file builder"
 ### Task 9: Installable app shell
 
 **Files:**
-- Create: `src/platform/install.ts`, `public/icon.svg`
+- Create: `src/platform/install.ts`, `public/icon.svg` (copied from `docs/brand/icon.svg`)
 - Modify: `vite.config.ts`, `index.html`, `package.json` (script)
 - Test: `src/platform/install.test.ts`
 
@@ -1363,15 +1363,12 @@ export const shouldShowInstallBanner = (dismissed: boolean) => isIos() && !isSta
 Run: `npx vitest run src/platform/install.test.ts`
 Expected: 3 passed.
 
-- [ ] **Step 5: Create `public/icon.svg`**
+- [ ] **Step 5: Copy the brand icon**
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FF6B35"/>
-  <path d="M256 108c-62 0-112 50-112 112 0 84 112 184 112 184s112-100 112-184c0-62-50-112-112-112z" fill="#FAFAEE"/>
-  <circle cx="256" cy="220" r="44" fill="#004E89"/>
-</svg>
+```bash
+cp docs/brand/icon.svg public/icon.svg
 ```
+The icon is "Snappy the camera" on Orange, full-bleed and maskable-safe (see `docs/brand/README.md`).
 
 - [ ] **Step 6: Generate PNG icons**
 
@@ -1398,8 +1395,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Trip Quest',
-        short_name: 'Trip Quest',
+        name: 'TripUs',
+        short_name: 'TripUs',
         theme_color: '#FF6B35',
         background_color: '#FAFAEE',
         display: 'standalone',
@@ -1441,10 +1438,10 @@ export default defineConfig({
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#FF6B35" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Trip Quest" />
+<meta name="apple-mobile-web-app-title" content="TripUs" />
 <link rel="apple-touch-icon" href="apple-touch-icon-180x180.png" />
 <link rel="icon" href="favicon.ico" />
-<title>Trip Quest</title>
+<title>TripUs</title>
 ```
 (Replace the template's existing viewport, icon and title lines.)
 

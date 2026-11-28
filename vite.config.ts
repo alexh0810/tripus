@@ -12,8 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Trip Quest',
-        short_name: 'Trip Quest',
+        name: 'TripUs',
+        short_name: 'TripUs',
         theme_color: '#FF6B35',
         background_color: '#FAFAEE',
         display: 'standalone',
