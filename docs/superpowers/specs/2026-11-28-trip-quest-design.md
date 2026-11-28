@@ -2,7 +2,7 @@
 
 Date: 2026-11-28 · First trip: Berlin, next week
 
-A game-style travel itinerary for a group. The group plans places to visit and eat, a token with everyone's faces moves across a storybook map as places are reached, and photos are attached to each place. At the end, a recap page tells the trip day by day.
+A game-style travel itinerary for a group. The group plans places to visit and to eat & drink, a token with everyone's faces moves across a storybook map as places are reached, and photos are attached to each place. At the end, a recap page tells the trip day by day.
 
 ## Decisions
 
@@ -24,7 +24,7 @@ Multi-device sync, accounts, per-player movement, day-by-day planning, place sea
 ## Screens
 
 1. **New trip** — destination, start and end dates, Home base address, players (name + profile photo from camera roll or selfie; each gets a ring colour). Button: "Start the quest ▶". Prompts to add the app to the home screen.
-2. **Main** — map on top, header "✦ Berlin Quest · Day 2 of 6". Pull-up sheet below with tabs 🏛️ Visit (n) and 🍽️ Eat (n).
+2. **Main** — map on top, header "✦ Berlin Quest · Day 2 of 6". Pull-up sheet below with tabs 🏛️ Visit (n) and 🍽️ Eat & Drink (n).
    - Row: checkbox, name, then the address (not reached) or "Day 2 · 📸 4" (reached).
    - Order: unreached first, in the order added; reached below, newest first.
    - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address).

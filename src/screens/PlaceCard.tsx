@@ -48,7 +48,7 @@ export function PlaceCard({ store, placeId, onBack, onToggle, toast }: Props) {
       <div className="flex flex-col items-start gap-2">
         {isVisit
           ? <span className="rounded-full bg-visit-tint px-3 py-0.5 text-[13px] font-bold text-navy">Place to visit</span>
-          : <span className="rounded-full bg-eat-tint px-3 py-0.5 text-[13px] font-bold text-eat-ink">Place to eat</span>}
+          : <span className="rounded-full bg-eat-tint px-3 py-0.5 text-[13px] font-bold text-eat-ink">Place to eat &amp; drink</span>}
         <h1 className="m-0 font-display text-3xl leading-tight font-semibold">{place.name}</h1>
       </div>
       {place.note && <p className="m-0 leading-normal">{place.note}</p>}

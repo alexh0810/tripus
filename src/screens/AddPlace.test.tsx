@@ -35,7 +35,7 @@ describe('AddPlace', () => {
   it('looks up the address near the destination, lets you drag, then saves', async () => {
     vi.mocked(geocode).mockResolvedValue({ lat: 52.4935, lng: 13.3878 });
     const props = setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Place to eat' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Place to eat & drink' }));
     await userEvent.type(screen.getByLabelText('Name'), 'Curry 36');
     await userEvent.type(screen.getByLabelText('Note'), 'Bring cash');
     await userEvent.type(screen.getByLabelText('Address'), 'Mehringdamm 36');

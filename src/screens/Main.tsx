@@ -28,7 +28,7 @@ export function Main({ store, hidden, tab, onTab, onOpenPlace, onToggle, onAdd, 
   const tabs = (
     <div className="flex gap-2 px-5 pt-1">
       <TabButton active={tab === 'visit'} onClick={() => onTab('visit')}><VisitIcon width={18} height={18} />Visit ({count('visit')})</TabButton>
-      <TabButton active={tab === 'eat'} onClick={() => onTab('eat')}><EatIcon width={18} height={18} />Eat ({count('eat')})</TabButton>
+      <TabButton active={tab === 'eat'} onClick={() => onTab('eat')}><EatIcon width={18} height={18} />Eat &amp; Drink ({count('eat')})</TabButton>
     </div>
   );
 

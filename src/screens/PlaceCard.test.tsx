@@ -24,7 +24,7 @@ describe('PlaceCard', () => {
   it('shows name, note, address and a Google Maps link', () => {
     setup('a');
     expect(screen.getByRole('heading', { name: 'Curry 36' })).toBeInTheDocument();
-    expect(screen.getByText('Place to eat')).toBeInTheDocument();
+    expect(screen.getByText('Place to eat & drink')).toBeInTheDocument();
     expect(screen.getByText('Bring some cash.')).toBeInTheDocument();
     expect(screen.getByText('Mehringdamm 36, 10961 Berlin')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Open in Google Maps' });

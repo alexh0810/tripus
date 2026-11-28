@@ -43,7 +43,7 @@ describe('Main', () => {
   it('counts places per tab', () => {
     setup();
     expect(screen.getByRole('button', { name: 'Visit (4)' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Eat (1)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Eat & Drink (1)' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('lists unreached in added order, then reached newest first', () => {
@@ -77,7 +77,7 @@ describe('Main', () => {
   it('switches tab, adds a place, opens recap and settings', async () => {
     const user = userEvent.setup();
     const props = setup();
-    await user.click(screen.getByRole('button', { name: 'Eat (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Eat & Drink (1)' }));
     expect(props.onTab).toHaveBeenCalledWith('eat');
     await user.click(screen.getByRole('button', { name: '+ Add place' }));
     expect(props.onAdd).toHaveBeenCalled();

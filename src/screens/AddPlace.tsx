@@ -76,7 +76,7 @@ export function AddPlace({ store, defaultCategory, onDone, onBack, toast }: Prop
         {(['visit', 'eat'] as const).map(c => (
           <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}
             className={`h-12 rounded-full font-display text-base font-semibold ${category === c ? ON : OFF}`}>
-            {c === 'visit' ? 'Place to visit' : 'Place to eat'}
+            {c === 'visit' ? 'Place to visit' : 'Place to eat & drink'}
           </button>
         ))}
       </div>
