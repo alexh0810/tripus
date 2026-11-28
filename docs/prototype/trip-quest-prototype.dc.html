@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trip Quest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#004E89}a:hover{color:#0D2B45}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:Nunito,system-ui,sans-serif}
+:focus-visible{outline:3px solid #1A659E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FAFAEE; color: #0D2B45; font-family: Nunito, system-ui, sans-serif;">
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; box-sizing: border-box; padding: 40px 24px 32px; display: flex; flex-direction: column; gap: 22px;">
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 36px; color: #004E89;">Trip Quest</h1>
+    <p style="margin: 0; font-size: 16px; color: #4A5D70;">Plan it like a quest. Keep it like a scrapbook.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border-radius: 20px; padding: 18px; box-shadow: 0 3px 0 #E6E1C4;">
+    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Destination
+      <input value="{{dest}}" onChange="{{setDest}}" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 14px; font-size: 16px; color: #0D2B45; background: #FAFAEE; font-weight: 400;">
+    </label>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">First day
+        <input type="date" value="{{start}}" onChange="{{setStart}}" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 10px; font-size: 15px; color: #0D2B45; background: #FAFAEE; font-weight: 400;">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Last day
+        <input type="date" value="{{end}}" onChange="{{setEnd}}" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 10px; font-size: 15px; color: #0D2B45; background: #FAFAEE; font-weight: 400;">
+      </label>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Home base
+      <input value="{{home}}" onChange="{{setHome}}" placeholder="Hotel or Airbnb address" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 14px; font-size: 16px; color: #0D2B45; background: #FAFAEE; font-weight: 400;">
+    </label>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px;">Players</h2>
+    <p style="margin: 0; font-size: 14px; color: #4A5D70;">Tap a circle to add a profile picture.</p>
+    <sc-for list="{{players}}" as="p" hint-placeholder-count="2">
+      <div style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border-radius: 20px; padding: 12px 12px 12px 14px; box-shadow: 0 3px 0 #E6E1C4;">
+        <label style="position: relative; width: 60px; height: 60px; flex: none; border-radius: 50%; border: 3px solid #FFFFFF; box-shadow: 0 0 0 3px {{p.color}}; background: #F7C59F; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px;">
+          <sc-if value="{{p.hasPhoto}}"><img src="{{p.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover;"></sc-if>
+          <sc-if value="{{p.noPhoto}}">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0D2B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+          </sc-if>
+          <input type="file" accept="image/*" aria-label="Profile picture for {{p.label}}" onChange="{{p.pickPhoto}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;">
+        </label>
+        <label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #4A5D70;">Name
+          <input value="{{p.name}}" onChange="{{p.setName}}" placeholder="Player name" style="height: 44px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 12px; padding: 0 12px; font-size: 16px; color: #0D2B45; background: #FAFAEE; font-weight: 400;">
+        </label>
+        <sc-if value="{{p.canRemove}}">
+          <button aria-label="Remove {{p.label}}" onClick="{{p.remove}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center; color: #4A5D70;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </sc-if>
+      </div>
+    </sc-for>
+    <button onClick="{{addPlayer}}" style="height: 48px; border: 2px solid #E6E1C4; border-radius: 999px; background: #FFFFFF; box-shadow: 0 4px 0 #E6E1C4; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; color: #0D2B45;">+ Add player</button>
+  </div>
+
+  <button onClick="{{startQuest}}" style="margin-top: 4px; height: 56px; flex: none; border: 0; border-radius: 999px; background: #FF6B35; box-shadow: 0 4px 0 #C94A1C; color: #0D2B45; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 8px;">Start the quest
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+  </button>
+</div>
+</sc-if>
+
+<sc-if value="{{isMain}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px;">
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 360px; overflow: hidden; background: #EFEFD0;">
+    <svg width="390" height="360" viewBox="0 0 390 360" aria-hidden="true" style="position: absolute; left: 0; top: 0;">
+      <path d="M18 150c20-14 70-18 104-8 6 16 4 40-6 52-30 8-74 6-96-6-8-12-8-26-2-38z" fill="#E3E6BE"></path>
+      <ellipse cx="318" cy="66" rx="36" ry="22" fill="#E3E6BE"></ellipse>
+      <ellipse cx="322" cy="300" rx="30" ry="16" fill="#E3E6BE"></ellipse>
+      <path d="M-10 128 C40 108 92 122 128 124 S190 124 214 134 S262 178 300 198 S356 236 400 252" stroke="#BFD7EA" stroke-width="16" fill="none" stroke-linecap="round"></path>
+      <path d="M-10 238 C70 252 130 246 190 244 S300 252 400 232" stroke="#BFD7EA" stroke-width="7" fill="none" stroke-linecap="round"></path>
+      <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+        <path d="M70 90 L330 82" stroke-width="7"></path>
+        <path d="M128 156 L214 148" stroke-width="7"></path>
+        <path d="M168 40 L166 350" stroke-width="6"></path>
+        <path d="M226 136 L400 156" stroke-width="7"></path>
+        <path d="M190 282 L400 264" stroke-width="6"></path>
+        <path d="M0 210 L128 158" stroke-width="5"></path>
+        <path d="M40 336 C120 304 150 302 214 308" stroke-width="5"></path>
+        <path d="M252 0 L238 136" stroke-width="5"></path>
+      </g>
+      <g font-family="Fredoka, sans-serif" font-size="11" font-weight="500" fill="#004E89">
+        <text x="34" y="176">Tiergarten</text>
+        <text x="200" y="116">Mitte</text>
+        <text x="300" y="180">Friedrichshain</text>
+        <text x="206" y="330">Kreuzberg</text>
+      </g>
+      <polyline points="{{trailPoints}}" fill="none" stroke="#FF6B35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"></polyline>
+    </svg>
+
+    <div style="position: absolute; left: 176px; top: 66px; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; border: 3px solid #0D2B45; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D2B45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"></path></svg>
+    </div>
+    <span style="position: absolute; left: 172px; top: 108px; background: #0D2B45; color: #FFFFFF; font-family: Fredoka, sans-serif; font-weight: 500; font-size: 11px; border-radius: 999px; padding: 1px 8px;">Home</span>
+
+    <sc-for list="{{allPlaces}}" as="pl" hint-placeholder-count="6">
+      <button aria-label="{{pl.name}}" onClick="{{pl.open}}" style="position: absolute; left: {{pl.pinLeft}}px; top: {{pl.pinTop}}px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 3px solid {{pl.pinRing}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 3px 0 rgba(13,43,69,0.18);">
+        <sc-if value="{{pl.isVisit}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{pl.pinColor}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"></path></svg></sc-if>
+        <sc-if value="{{pl.isEat}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{pl.pinColor}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7h3"></path></svg></sc-if>
+      </button>
+    </sc-for>
+
+    <div style="position: absolute; left: {{tokenLeft}}px; top: {{tokenTop}}px; transition: left 0.9s cubic-bezier(.5,0,.2,1), top 0.9s cubic-bezier(.5,0,.2,1); display: flex; flex-direction: column; align-items: center; pointer-events: none;">
+      <div style="display: flex; align-items: center; background: #FFFFFF; border-radius: 999px; padding: 4px 6px 4px 14px; box-shadow: 0 4px 0 #E6E1C4;">
+        <sc-for list="{{players}}" as="p" hint-placeholder-count="2">
+          <span style="width: 30px; height: 30px; margin-left: -10px; border-radius: 50%; border: 2px solid #FFFFFF; box-shadow: 0 0 0 2px {{p.color}}; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #F7C59F; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 13px; color: #0D2B45;">
+            <sc-if value="{{p.hasPhoto}}"><img src="{{p.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover;"></sc-if>
+            <sc-if value="{{p.noPhoto}}">{{p.initial}}</sc-if>
+          </span>
+        </sc-for>
+      </div>
+      <div style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid #FFFFFF;"></div>
+    </div>
+
+    <div style="position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+        <div style="background: #FFFFFF; border-radius: 999px; padding: 8px 16px; box-shadow: 0 3px 0 #E6E1C4; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px;">{{questTitle}}</div>
+        <div style="display: flex; align-items: center; background: #F7C59F; border-radius: 999px; box-shadow: 0 3px 0 #E0A57A;">
+          <button aria-label="Previous day" onClick="{{prevDay}}" style="width: 44px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 15px;">Day {{today}} of {{days}}</span>
+          <button aria-label="Next day" onClick="{{nextDay}}" style="width: 44px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button aria-label="Edit trip" onClick="{{goSetup}}" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 #E6E1C4; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+        <button aria-label="Open recap" onClick="{{goRecap}}" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 #E6E1C4; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7M8 11h7"></path></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 332px; width: 390px; height: 512px; background: #FAFAEE; border-radius: 28px 28px 0 0; box-shadow: 0 -6px 20px rgba(13,43,69,0.12); display: flex; flex-direction: column;">
+    <div style="width: 40px; height: 5px; border-radius: 3px; background: #DDD8BC; margin: 10px auto 6px;"></div>
+    <div style="display: flex; gap: 8px; padding: 4px 20px 0;">
+      <button aria-pressed="{{visitActive}}" onClick="{{tabVisit}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 6px; {{visitTabStyle}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"></path></svg>Visit ({{visitCount}})</button>
+      <button aria-pressed="{{eatActive}}" onClick="{{tabEat}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 6px; {{eatTabStyle}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7h3"></path></svg>Eat ({{eatCount}})</button>
+    </div>
+    <div style="flex: 1; overflow-y: auto; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 10px;">
+      <sc-for list="{{list}}" as="pl" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 2px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 3px 0 #E6E1C4; padding: 4px 10px 4px 4px;">
+          <button aria-label="{{pl.toggleLabel}}" onClick="{{pl.toggle}}" style="width: 44px; height: 44px; flex: none; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0;">
+            <sc-if value="{{pl.reached}}"><span style="width: 26px; height: 26px; border-radius: 9px; background: #1A659E; display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+            <sc-if value="{{pl.notReached}}"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 9px; border: 3px solid #7D8896;"></span></sc-if>
+          </button>
+          <button onClick="{{pl.open}}" style="flex: 1; min-width: 0; min-height: 52px; text-align: left; background: none; border: 0; padding: 6px 0; color: #0D2B45; display: flex; flex-direction: column; justify-content: center; gap: 2px;">
+            <span style="font-weight: 700; font-size: 16px;">{{pl.name}}</span>
+            <span style="font-size: 13px; color: #4A5D70; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 270px;">{{pl.sub}}</span>
+          </button>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A94A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M9 5l7 7-7 7"></path></svg>
+        </div>
+      </sc-for>
+      <sc-if value="{{listEmpty}}"><p style="margin: 12px 0; text-align: center; color: #4A5D70;">Nothing here yet. Add your first place.</p></sc-if>
+      <button onClick="{{goAdd}}" style="margin-top: 6px; height: 48px; flex: none; border: 2px solid #E6E1C4; border-radius: 999px; background: #FFFFFF; box-shadow: 0 4px 0 #E6E1C4; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; color: #0D2B45;">+ Add place</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isPlace}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; box-sizing: border-box; padding: 16px 24px 36px; display: flex; flex-direction: column; gap: 16px;">
+  <button aria-label="Back to map" onClick="{{goMain}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 #E6E1C4; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+    <sc-if value="{{op.isVisit}}"><span style="background: #DCE8F3; color: #004E89; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: 13px;">Place to visit</span></sc-if>
+    <sc-if value="{{op.isEat}}"><span style="background: #FDE3D6; color: #A63A12; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: 13px;">Place to eat</span></sc-if>
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.15;">{{op.name}}</h1>
+  </div>
+  <sc-if value="{{op.hasNote}}"><p style="margin: 0; font-size: 16px; line-height: 1.5;">{{op.note}}</p></sc-if>
+  <div style="display: flex; gap: 8px; align-items: flex-start; font-size: 15px; color: #4A5D70;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5D70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none;"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+    <span>{{op.address}}</span>
+  </div>
+  <a href="{{op.mapsUrl}}" target="_blank" rel="noopener" style="height: 52px; flex: none; border-radius: 999px; background: #1A659E; box-shadow: 0 4px 0 #004E89; color: #FFFFFF; text-decoration: none; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px;">Open in Google Maps
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"></path></svg>
+  </a>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; box-shadow: 0 3px 0 #E6E1C4; display: flex; flex-direction: column; gap: 12px;">
+    <sc-if value="{{op.reached}}">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: #1A659E; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <div style="flex: 1;">
+          <div style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px;">Reached on Day {{op.day}}</div>
+          <div style="font-size: 13px; color: #4A5D70;">{{op.dayDate}}</div>
+        </div>
+      </div>
+      <button onClick="{{op.toggle}}" style="align-self: flex-start; min-height: 44px; border: 0; background: transparent; padding: 0; color: #004E89; font-weight: 700; font-size: 14px; text-decoration: underline;">Mark as not visited</button>
+    </sc-if>
+    <sc-if value="{{op.notReached}}">
+      <div style="font-size: 15px; color: #4A5D70;">Not reached yet. Tap when the group gets here.</div>
+      <button onClick="{{op.toggle}}" style="height: 52px; border: 0; border-radius: 999px; background: #FF6B35; box-shadow: 0 4px 0 #C94A1C; color: #0D2B45; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px;">We're here!</button>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px;">Memories <span style="font-size: 15px; color: #4A5D70; font-weight: 500;">· {{op.photoCount}}</span></h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+      <sc-for list="{{op.photos}}" as="ph" hint-placeholder-count="0">
+        <div style="background: #FFFFFF; padding: 5px 5px 16px; box-shadow: 0 3px 8px rgba(13,43,69,0.2); transform: rotate({{ph.tilt}});">
+          <img src="{{ph.src}}" alt="Photo at {{op.name}}" style="display: block; width: 100%; height: 86px; object-fit: cover;">
+        </div>
+      </sc-for>
+      <label style="position: relative; height: 107px; border: 2px dashed #B9B08A; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: #4A5D70; font-weight: 700; font-size: 13px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+        Add photos
+        <input type="file" accept="image/*" multiple onChange="{{addPhotos}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;">
+      </label>
+    </div>
+    <sc-if value="{{op.reached}}">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Memory note
+        <textarea value="{{op.memory}}" onChange="{{setMemory}}" maxlength="200" rows="3" placeholder="What made this moment? A taste, a laugh, a view." style="box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45; color: #0D2B45; background: #FFFFFF; font-weight: 400; font-style: italic; resize: none;"></textarea>
+        <span style="align-self: flex-end; font-size: 12px; font-weight: 400; color: #4A5D70;">{{op.memoryCount}}/200</span>
+      </label>
+    </sc-if>
+    <sc-if value="{{op.notReached}}"><p style="margin: 0; font-size: 14px; color: #4A5D70;">Once you get here, you can write a short memory note.</p></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; box-sizing: border-box; padding: 16px 24px 36px; display: flex; flex-direction: column; gap: 18px;">
+  <button aria-label="Back to map" onClick="{{goMain}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 #E6E1C4; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px;">Add a place</h1>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+    <button aria-pressed="{{draftVisit}}" onClick="{{draftCatVisit}}" style="height: 48px; border: 0; border-radius: 999px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; {{draftVisitStyle}}">Place to visit</button>
+    <button aria-pressed="{{draftEat}}" onClick="{{draftCatEat}}" style="height: 48px; border: 0; border-radius: 999px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; {{draftEatStyle}}">Place to eat</button>
+  </div>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Name
+    <input value="{{draft.name}}" onChange="{{setDraftName}}" placeholder="e.g. Tempelhofer Feld" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 14px; font-size: 16px; color: #0D2B45; background: #FFFFFF; font-weight: 400;">
+  </label>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Note
+    <textarea value="{{draft.note}}" onChange="{{setDraftNote}}" placeholder="Why go, what to order, when to arrive" rows="3" style="box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 12px 14px; font-size: 16px; color: #0D2B45; background: #FFFFFF; font-weight: 400; resize: none;"></textarea>
+  </label>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px;">Address
+    <input value="{{draft.address}}" onChange="{{setDraftAddress}}" placeholder="Street, postcode, city" style="height: 48px; box-sizing: border-box; border: 2px solid #E6E1C4; border-radius: 14px; padding: 0 14px; font-size: 16px; color: #0D2B45; background: #FFFFFF; font-weight: 400;">
+  </label>
+  <p style="margin: 0; font-size: 14px; color: #4A5D70;">We'll pin it on the map from the address. If it lands in the wrong spot, you can drag the pin.</p>
+  <button onClick="{{savePlace}}" style="height: 56px; flex: none; border: 0; border-radius: 999px; background: #FF6B35; box-shadow: 0 4px 0 #C94A1C; color: #0D2B45; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px;">Add to map</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isRecap}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; box-sizing: border-box; padding: 16px 24px 36px; display: flex; flex-direction: column; gap: 18px;">
+  <button aria-label="Back to map" onClick="{{goMain}}" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 #E6E1C4; display: flex; align-items: center; justify-content: center; color: #0D2B45;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 32px;">{{questTitle}}</h1>
+    <div style="font-size: 15px; color: #4A5D70;">{{dateRange}} · {{days}} days · {{stopCount}} stops</div>
+  </div>
+  <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+    <sc-for list="{{players}}" as="p" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px;">
+        <span style="width: 48px; height: 48px; border-radius: 50%; border: 3px solid #FFFFFF; box-shadow: 0 0 0 3px {{p.color}}; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #F7C59F; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px;">
+          <sc-if value="{{p.hasPhoto}}"><img src="{{p.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover;"></sc-if>
+          <sc-if value="{{p.noPhoto}}">{{p.initial}}</sc-if>
+        </span>
+        <span style="font-size: 13px; font-weight: 700; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{p.label}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position: relative; width: 342px; height: 316px; flex: none; border-radius: 24px; overflow: hidden; background: #EFEFD0;">
+    <div style="position: absolute; left: 0; top: 0; width: 390px; height: 360px; transform: scale(0.877); transform-origin: 0 0;">
+      <svg width="390" height="360" viewBox="0 0 390 360" aria-hidden="true" style="position: absolute; left: 0; top: 0;">
+        <path d="M18 150c20-14 70-18 104-8 6 16 4 40-6 52-30 8-74 6-96-6-8-12-8-26-2-38z" fill="#E3E6BE"></path>
+        <ellipse cx="318" cy="66" rx="36" ry="22" fill="#E3E6BE"></ellipse>
+        <ellipse cx="322" cy="300" rx="30" ry="16" fill="#E3E6BE"></ellipse>
+        <path d="M-10 128 C40 108 92 122 128 124 S190 124 214 134 S262 178 300 198 S356 236 400 252" stroke="#BFD7EA" stroke-width="16" fill="none" stroke-linecap="round"></path>
+        <path d="M-10 238 C70 252 130 246 190 244 S300 252 400 232" stroke="#BFD7EA" stroke-width="7" fill="none" stroke-linecap="round"></path>
+        <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+          <path d="M70 90 L330 82" stroke-width="7"></path>
+          <path d="M128 156 L214 148" stroke-width="7"></path>
+          <path d="M168 40 L166 350" stroke-width="6"></path>
+          <path d="M226 136 L400 156" stroke-width="7"></path>
+          <path d="M190 282 L400 264" stroke-width="6"></path>
+          <path d="M0 210 L128 158" stroke-width="5"></path>
+          <path d="M40 336 C120 304 150 302 214 308" stroke-width="5"></path>
+          <path d="M252 0 L238 136" stroke-width="5"></path>
+        </g>
+        <polyline points="{{trailPoints}}" fill="none" stroke="#FF6B35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"></polyline>
+      </svg>
+      <div style="position: absolute; left: 176px; top: 66px; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; border: 3px solid #0D2B45; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D2B45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"></path></svg>
+      </div>
+      <sc-for list="{{reachedPlaces}}" as="pl" hint-placeholder-count="0">
+        <span style="position: absolute; left: {{pl.pinLeft}}px; top: {{pl.pinTop}}px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; border: 3px solid {{pl.pinRing}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; color: #0D2B45;">{{pl.stopNumber}}</span>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{noStops}}"><p style="margin: 0; padding: 16px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 3px 0 #E6E1C4; color: #4A5D70;">No stops yet. Tick a place on the map to start your trail.</p></sc-if>
+  <sc-for list="{{recapDays}}" as="d" hint-placeholder-count="0">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px;">{{d.label}} <span style="font-size: 14px; font-weight: 500; color: #4A5D70;">· {{d.date}}</span></h2>
+      <sc-for list="{{d.places}}" as="pl" hint-placeholder-count="1">
+        <div style="background: #FFFFFF; border-radius: 16px; box-shadow: 0 3px 0 #E6E1C4; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #F7C59F; display: flex; align-items: center; justify-content: center; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14px;">{{pl.stopNumber}}</span>
+            <span style="font-weight: 700; font-size: 16px; flex: 1;">{{pl.name}}</span>
+            <span style="font-size: 13px; color: #4A5D70;">{{pl.photoCount}} photos</span>
+          </div>
+          <sc-if value="{{pl.hasMemory}}"><p style="margin: 0; padding-left: 38px; font-size: 15px; line-height: 1.45; font-style: italic; color: #0D2B45;">“{{pl.memory}}”</p></sc-if>
+          <sc-if value="{{pl.hasPhotos}}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <sc-for list="{{pl.photos}}" as="ph" hint-placeholder-count="0">
+                <img src="{{ph.src}}" alt="Photo at {{pl.name}}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(13,43,69,0.2);">
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <button onClick="{{shareRecap}}" style="height: 56px; flex: none; border: 0; border-radius: 999px; background: #FF6B35; box-shadow: 0 4px 0 #C94A1C; color: #0D2B45; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"></path></svg>Share recap</button>
+  <button onClick="{{exportBackup}}" style="height: 48px; flex: none; border: 2px solid #E6E1C4; border-radius: 999px; background: #FFFFFF; box-shadow: 0 4px 0 #E6E1C4; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; color: #0D2B45;">Export backup</button>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 28px; background: #0D2B45; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 700; box-shadow: 0 6px 16px rgba(13,43,69,0.3);">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  static TQ_COLORS = ['#FF6B35', '#1A659E', '#004E89', '#F7C59F'];
+  static TQ_SPOTS = [[92, 236], [252, 104], [338, 120], [62, 96], [240, 318], [112, 312], [352, 300], [300, 40]];
+  static TQ_HOME = { x: 196, y: 86 };
+
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'setup',
+      dest: 'Berlin',
+      start: '2026-12-05',
+      end: '2026-12-10',
+      home: 'Torstraße 1, 10119 Berlin',
+      players: [
+        { id: 'p1', name: 'Alex', color: Component.TQ_COLORS[0], photo: null },
+        { id: 'p2', name: 'Sam', color: Component.TQ_COLORS[1], photo: null }
+      ],
+      places: [
+        { id: 'a', cat: 'visit', name: 'Brandenburger Tor', note: 'Go at sunset, then walk over to the Reichstag dome.', address: 'Pariser Platz, 10117 Berlin', x: 128, y: 160, day: null, seq: null, photos: [], memory: '' },
+        { id: 'b', cat: 'visit', name: 'Museumsinsel', note: 'Pick one museum. The island is bigger than it looks.', address: 'Bodestraße 1–3, 10178 Berlin', x: 222, y: 150, day: null, seq: null, photos: [], memory: '' },
+        { id: 'c', cat: 'visit', name: 'East Side Gallery', note: 'Walk the full length of the wall along the Spree.', address: 'Mühlenstraße 3–100, 10243 Berlin', x: 308, y: 212, day: null, seq: null, photos: [], memory: '' },
+        { id: 'd', cat: 'eat', name: 'Curry 36', note: 'Currywurst with fries. Bring some cash.', address: 'Mehringdamm 36, 10961 Berlin', x: 146, y: 276, day: null, seq: null, photos: [], memory: '' },
+        { id: 'e', cat: 'eat', name: "Mustafa's Gemüse Kebap", note: 'Expect a queue. Go early.', address: 'Mehringdamm 32, 10961 Berlin', x: 196, y: 262, day: null, seq: null, photos: [], memory: '' },
+        { id: 'f', cat: 'eat', name: 'Markthalle Neun', note: 'Check the Thursday street food night.', address: 'Eisenbahnstraße 42/43, 10997 Berlin', x: 290, y: 262, day: null, seq: null, photos: [], memory: '' }
+      ],
+      seq: 0,
+      today: 1,
+      tab: 'visit',
+      openId: 'a',
+      draft: { cat: 'visit', name: '', note: '', address: '' },
+      toast: ''
+    };
+  }
+
+  componentWillUnmount() { clearTimeout(this.moveTimer); clearTimeout(this.toastTimer); }
+
+  updatePlayer(id, patch) {
+    this.setState(function (s) { return { players: s.players.map(function (p) { return p.id === id ? Object.assign({}, p, patch) : p; }) }; });
+  }
+
+  showToast(msg) {
+    var self = this;
+    this.setState({ toast: msg });
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(function () { self.setState({ toast: '' }); }, 2600);
+  }
+
+  toggle(id) {
+    var self = this, s = this.state;
+    var pl = s.places.find(function (p) { return p.id === id; });
+    if (pl.day) {
+      this.setState({ screen: 'main', places: s.places.map(function (p) { return p.id === id ? Object.assign({}, p, { day: null, seq: null }) : p; }) });
+      this.showToast(pl.name + ' unticked. The group steps back.');
+      return;
+    }
+    var seq = s.seq + 1;
+    this.setState({ seq: seq, screen: 'main', places: s.places.map(function (p) { return p.id === id ? Object.assign({}, p, { day: s.today, seq: seq }) : p; }) });
+    clearTimeout(this.moveTimer);
+    this.moveTimer = setTimeout(function () { self.setState({ screen: 'place', openId: id }); }, 1100);
+  }
+
+  addPhotos(e) {
+    var files = Array.prototype.slice.call((e.target && e.target.files) || []);
+    if (!files.length) return;
+    var id = this.state.openId, stamp = Date.now();
+    var added = files.map(function (f, i) { return { id: stamp + '-' + i, src: URL.createObjectURL(f) }; });
+    this.setState(function (s) { return { places: s.places.map(function (p) { return p.id === id ? Object.assign({}, p, { photos: p.photos.concat(added) }) : p; }) }; });
+    e.target.value = '';
+  }
+
+  savePlace() {
+    var s = this.state, d = s.draft;
+    if (!d.name.trim()) { this.showToast('Give the place a name first.'); return; }
+    var spot = Component.TQ_SPOTS[s.places.length % Component.TQ_SPOTS.length];
+    var place = { id: 'n' + Date.now(), cat: d.cat, name: d.name.trim(), note: d.note.trim(), address: d.address.trim() || s.dest, x: spot[0], y: spot[1], day: null, seq: null, photos: [], memory: '' };
+    this.setState({ places: s.places.concat([place]), tab: d.cat, screen: 'main', draft: { cat: d.cat, name: '', note: '', address: '' } });
+    this.showToast(place.name + ' is on the map.');
+  }
+
+  renderVals() {
+    var self = this, s = this.state;
+    var startDate = new Date(s.start + 'T12:00:00');
+    var endDate = new Date(s.end + 'T12:00:00');
+    var days = Math.max(1, Math.round((endDate - startDate) / 86400000) + 1) || 1;
+    var fmt = function (d, withDay) {
+      if (isNaN(d)) return '';
+      return d.toLocaleDateString('en-GB', withDay ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
+    };
+    var dateOfDay = function (n) { var d = new Date(startDate.getTime()); d.setDate(d.getDate() + n - 1); return fmt(d, true); };
+
+    var players = s.players.map(function (p, i) {
+      var label = p.name.trim() || ('Player ' + (i + 1));
+      return Object.assign({}, p, {
+        label: label,
+        initial: label.charAt(0).toUpperCase(),
+        hasPhoto: !!p.photo,
+        noPhoto: !p.photo,
+        canRemove: s.players.length > 1,
+        pickPhoto: function (e) { var f = e.target.files && e.target.files[0]; if (f) self.updatePlayer(p.id, { photo: URL.createObjectURL(f) }); },
+        setName: function (e) { self.updatePlayer(p.id, { name: e.target.value }); },
+        remove: function () { self.setState({ players: s.players.filter(function (q) { return q.id !== p.id; }) }); }
+      });
+    });
+
+    var reached = s.places.filter(function (p) { return p.day; }).sort(function (a, b) { return a.seq - b.seq; });
+    var stopNo = {};
+    reached.forEach(function (p, i) { stopNo[p.id] = i + 1; });
+
+    var view = function (pl) {
+      var isVisit = pl.cat === 'visit', r = !!pl.day, accent = isVisit ? '#1A659E' : '#E8541E';
+      var n = pl.photos.length;
+      return Object.assign({}, pl, {
+        isVisit: isVisit, isEat: !isVisit, reached: r, notReached: !r,
+        hasNote: !!pl.note,
+        hasMemory: !!(pl.memory || '').trim(),
+        memoryCount: (pl.memory || '').length,
+        pinLeft: pl.x - 22, pinTop: pl.y - 22,
+        pinColor: r ? accent : '#8A94A0',
+        pinRing: r ? accent : '#DDD8BC',
+        sub: r ? ('Day ' + pl.day + ' · ' + n + (n === 1 ? ' photo' : ' photos')) : pl.address,
+        toggleLabel: (r ? 'Mark as not visited: ' : 'Mark as reached: ') + pl.name,
+        dayDate: r ? dateOfDay(pl.day) : '',
+        stopNumber: stopNo[pl.id] || '',
+        photoCount: n,
+        hasPhotos: n > 0,
+        photos: pl.photos.map(function (ph, i) { return Object.assign({}, ph, { tilt: i % 2 ? '2.5deg' : '-3deg' }); }),
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pl.name + ', ' + pl.address),
+        open: function () { self.setState({ screen: 'place', openId: pl.id }); },
+        toggle: function () { self.toggle(pl.id); }
+      });
+    };
+
+    var inTab = s.places.filter(function (p) { return p.cat === s.tab; });
+    var list = inTab.filter(function (p) { return !p.day; })
+      .concat(inTab.filter(function (p) { return p.day; }).sort(function (a, b) { return b.seq - a.seq; }))
+      .map(view);
+
+    var last = reached[reached.length - 1];
+    var tok = last ? { x: last.x, y: last.y } : Component.TQ_HOME;
+    var tokenWidth = 22 + 30 + (players.length - 1) * 20;
+
+    var byDay = {};
+    reached.forEach(function (p) { (byDay[p.day] = byDay[p.day] || []).push(view(p)); });
+    var recapDays = Object.keys(byDay).map(Number).sort(function (a, b) { return a - b; })
+      .map(function (d) { return { label: 'Day ' + d, date: dateOfDay(d), places: byDay[d] }; });
+
+    var open = s.places.find(function (p) { return p.id === s.openId; }) || s.places[0];
+    var active = 'background: #F7C59F; color: #0D2B45;';
+    var idle = 'background: transparent; color: #4A5D70;';
+    var draftOn = 'background: #0D2B45; color: #FFFFFF;';
+    var draftOff = 'background: #FFFFFF; color: #0D2B45; box-shadow: inset 0 0 0 2px #E6E1C4;';
+    var setDraft = function (k) { return function (e) { var v = e.target.value; self.setState(function (st) { var d = Object.assign({}, st.draft); d[k] = v; return { draft: d }; }); }; };
+
+    return {
+      isSetup: s.screen === 'setup', isMain: s.screen === 'main', isPlace: s.screen === 'place', isAdd: s.screen === 'add', isRecap: s.screen === 'recap',
+      dest: s.dest, start: s.start, end: s.end, home: s.home,
+      questTitle: (s.dest.trim() || 'Trip') + ' Quest',
+      dateRange: fmt(startDate) + ' – ' + fmt(endDate),
+      days: days, today: Math.min(s.today, days),
+      players: players,
+      allPlaces: s.places.map(view),
+      reachedPlaces: reached.map(view),
+      list: list, listEmpty: list.length === 0,
+      visitCount: s.places.filter(function (p) { return p.cat === 'visit'; }).length,
+      eatCount: s.places.filter(function (p) { return p.cat === 'eat'; }).length,
+      visitActive: s.tab === 'visit' ? 'true' : 'false', eatActive: s.tab === 'eat' ? 'true' : 'false',
+      visitTabStyle: s.tab === 'visit' ? active : idle, eatTabStyle: s.tab === 'eat' ? active : idle,
+      trailPoints: [Component.TQ_HOME].concat(reached).map(function (p) { return p.x + ',' + p.y; }).join(' '),
+      tokenLeft: tok.x - tokenWidth / 2, tokenTop: tok.y - 64,
+      op: view(open),
+      recapDays: recapDays, noStops: reached.length === 0, stopCount: reached.length,
+      draft: s.draft,
+      draftVisit: s.draft.cat === 'visit' ? 'true' : 'false', draftEat: s.draft.cat === 'eat' ? 'true' : 'false',
+      draftVisitStyle: s.draft.cat === 'visit' ? draftOn : draftOff, draftEatStyle: s.draft.cat === 'eat' ? draftOn : draftOff,
+      hasToast: !!s.toast, toast: s.toast,
+
+      setDest: function (e) { self.setState({ dest: e.target.value }); },
+      setStart: function (e) { self.setState({ start: e.target.value }); },
+      setEnd: function (e) { self.setState({ end: e.target.value }); },
+      setHome: function (e) { self.setState({ home: e.target.value }); },
+      addPlayer: function () {
+        var n = s.players.length;
+        self.setState({ players: s.players.concat([{ id: 'p' + Date.now(), name: '', color: Component.TQ_COLORS[n % Component.TQ_COLORS.length], photo: null }]) });
+      },
+      startQuest: function () {
+        if (!s.players.some(function (p) { return p.name.trim(); })) { self.showToast('Add at least one player name.'); return; }
+        self.setState({ screen: 'main' });
+      },
+      prevDay: function () { self.setState({ today: Math.max(1, Math.min(s.today, days) - 1) }); },
+      nextDay: function () { self.setState({ today: Math.min(days, s.today + 1) }); },
+      tabVisit: function () { self.setState({ tab: 'visit' }); },
+      tabEat: function () { self.setState({ tab: 'eat' }); },
+      goMain: function () { self.setState({ screen: 'main' }); },
+      goSetup: function () { self.setState({ screen: 'setup' }); },
+      goRecap: function () { self.setState({ screen: 'recap' }); },
+      goAdd: function () { self.setState({ screen: 'add', draft: { cat: s.tab, name: '', note: '', address: '' } }); },
+      draftCatVisit: function () { self.setState({ draft: Object.assign({}, s.draft, { cat: 'visit' }) }); },
+      draftCatEat: function () { self.setState({ draft: Object.assign({}, s.draft, { cat: 'eat' }) }); },
+      setDraftName: setDraft('name'), setDraftNote: setDraft('note'), setDraftAddress: setDraft('address'),
+      savePlace: function () { self.savePlace(); },
+      addPhotos: function (e) { self.addPhotos(e); },
+      setMemory: function (e) { var v = e.target.value.slice(0, 200), id = s.openId; self.setState(function (st) { return { places: st.places.map(function (p) { return p.id === id ? Object.assign({}, p, { memory: v }) : p; }) }; }); },
+      shareRecap: function () { self.showToast('Recap file ready. Share it from your phone.'); },
+      exportBackup: function () { self.showToast('Backup saved to Files.'); }
+    };
+  }
+}
+</script>
+</body>
+</html>
