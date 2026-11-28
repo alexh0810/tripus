@@ -75,7 +75,7 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
       fitAll(m, 0);
       setLoaded(true);
     });
-    return () => { m.remove(); map.current = null; };
+    return () => { m.remove(); map.current = null; pins.current = {}; }; // markers die with the map
     // mount-only: the effects below sync later trip changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -143,8 +143,8 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
     <div ref={box} className={`isolate ${className ?? ''}`}>
       {createPortal(<HomePin />, homeEl)}
       {createPortal(<GroupToken players={trip.players} />, tokenEl)}
-      {trip.places.map(p =>
-        createPortal(<Pin place={p} faded={!shown.has(p.id)} onOpen={onOpenPlace && (() => onOpenPlace(p.id))} />, elFor(p.id), p.id))}
+      {trip.places.filter(p => shown.has(p.id)).map(p =>
+        createPortal(<Pin place={p} onOpen={onOpenPlace && (() => onOpenPlace(p.id))} />, elFor(p.id), p.id))}
     </div>
   );
 }

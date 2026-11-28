@@ -1,4 +1,5 @@
 import { act, fireEvent, render, within } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tokenPosition, trailPoints } from '../model/rules';
 import { at, makePlace, makeTrip } from '../test/fixtures';
@@ -76,7 +77,7 @@ describe('TripMap', () => {
     expect(FakeMarker.instances.filter(m => m.removed)).toHaveLength(1);
   });
 
-  it('fits the chosen day and fades pins planned for other days', () => {
+  it('fits the chosen day and hides pins planned for other days', () => {
     const trip = makeTrip({ places: [
       makePlace({ id: 'a', name: 'Tor', lat: 52.5163, lng: 13.3777, plannedDay: 2 }),
       makePlace({ id: 'b', name: 'Gallery', lat: 52.505, lng: 13.44, plannedDay: 3 }),
@@ -89,9 +90,11 @@ describe('TripMap', () => {
     const [bounds] = m.fitBounds.mock.calls.at(-1)!;
     expect(bounds).toEqual([[13.3777, 52.5163], [13.4013, 52.5291]]); // Home + Day 2 only
     const pin = (name: string) => FakeMarker.instances.map(x => x.getElement()).find(el => within(el).queryByRole('button', { name }))!;
-    expect(within(pin('Gallery')).getByRole('button')).toHaveAttribute('data-faded', 'true');
-    expect(within(pin('Tor')).getByRole('button')).toHaveAttribute('data-faded', 'false');
-    expect(within(pin('Park')).getByRole('button')).toHaveAttribute('data-faded', 'false');
+    expect(pin('Gallery')).toBeUndefined();
+    expect(pin('Tor')).toBeDefined();
+    expect(pin('Park')).toBeDefined();
+    rerender(<TripMap trip={trip} focusDay="all" />);
+    expect(pin('Gallery')).toBeDefined();
   });
 
   it('restyles for a new theme and redraws the trail on top', () => {
@@ -108,5 +111,12 @@ describe('TripMap', () => {
     expect(m.sources.trail).toBeDefined();
     expect(m.layers).toEqual([expect.objectContaining({ id: 'trail', paint: expect.objectContaining({ 'line-color': CHRISTMAS.crimson }) })]);
     act(() => setTheme('classic'));
+  });
+
+  it('puts every pin on the live map when React mounts it twice', () => {
+    render(<StrictMode><TripMap trip={makeTrip({ places })} /></StrictMode>);
+    const live = FakeMap.instances.at(-1);
+    const onLive = FakeMarker.instances.filter(m => m.map === live && within(m.getElement()).queryByRole('button'));
+    expect(onLive.map(m => m.getElement().querySelector('button')!.getAttribute('aria-label')).sort()).toEqual(['Brandenburger Tor', 'Curry 36']);
   });
 });

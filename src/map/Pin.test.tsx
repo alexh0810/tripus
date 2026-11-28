@@ -29,6 +29,11 @@ describe('Pin', () => {
     expect(screen.getByRole('button', { name: 'Museumsinsel' })).toHaveStyle({ borderColor: '#1F5A3D' });
   });
 
+  it('shows the place name under the pin', () => {
+    render(<Pin place={makePlace({ id: 'a', name: 'Museumsinsel' })} />);
+    expect(screen.getByRole('button', { name: 'Museumsinsel' })).toHaveTextContent('Museumsinsel');
+  });
+
   it('opens the place on tap', async () => {
     const onOpen = vi.fn();
     render(<Pin place={makePlace({ id: 'a', name: 'Museumsinsel' })} onOpen={onOpen} />);

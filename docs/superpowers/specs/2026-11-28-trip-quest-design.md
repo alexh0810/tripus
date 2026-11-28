@@ -26,7 +26,7 @@ Multi-device sync, accounts, per-player movement, time slots or reordering withi
 1. **New trip** — destination, start and end dates, Home base address, players (name + profile photo from camera roll or selfie; each gets a ring colour). Button: "Start the quest ▶". Prompts to add the app to the home screen.
 2. **Main** — map on top, header "✦ Berlin Quest · Day 2 of 6". Pull-up sheet below with tabs 🏛️ Visit (n) and 🍽️ Eat & Drink (n).
    - Day chips under the tabs: All · Day 1 … Day N. Default: All before the trip, today during it. Tapping "Day 2 of 6" jumps to today.
-   - A chosen day lists its own places, then the "Any day" ones under a heading; places planned for other days are hidden. On the map those pins fade and the view fits Home plus that day's places.
+   - A chosen day lists its own places, then the "Any day" ones under a heading; places planned for other days are hidden. On the map those pins are hidden and the view fits Home plus that day's places.
    - Row: checkbox, name, then the address (not reached; "Day 3 · address" in All when planned) or "Day 2 · 📸 4" (reached).
    - Order: unreached first, in the order added; reached below, newest first.
    - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address, day — preset to the chosen day, else "Any day").
@@ -45,7 +45,7 @@ Editing: the pencil on a place's card opens the Add place form filled in ("Edit 
 - White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land `#FFF8F0`, roads white, water `#D3D8E6`, parks `#FFE9D1`; place pins are category icons, greyed out until reached; trail is a dotted Crimson line through reached places in reached order, starting at Home.
+- Map: land `#FFF8F0`, roads white, water `#D3D8E6`, parks `#FFE9D1`; place pins are category icons with the place name in a small label underneath (cut with … when long), greyed out until reached; trail is a dotted Crimson line through reached places in reached order, starting at Home.
 - Themes: Trip settings has a Theme row, "Classic" (the palette above) or "Christmas": berry `#B3261E` (shadow `#7E1A15`), gold `#F2C14E` (fill behind ink only, shadow `#C99A2E`), pine `#1F5A3D` (shadow `#123826`), snow `#FFFBF5` background, map land `#F4F1EA`, parks `#DDE8D8`, water `#D3E0EA`, lines `#EDE6D8`, Eat chip `#8C1D17` on `#F8DEDB`, Visit tint `#DDE9E1`. Applies immediately, including the map and the browser bar colour; saved on the phone (localStorage `tripus-theme`), not in the trip or backup. The trail stays red. Player rings and the shared recap file keep their Classic colours.
 - All text and icon colours must pass WCAG AA contrast.
 

@@ -31,6 +31,7 @@ export class FakeMarker {
   static instances: FakeMarker[] = [];
   lngLat: [number, number] | null = null;
   removed = false;
+  map: unknown = null;
   handlers: Record<string, Handler[]> = {};
   options: { element?: HTMLElement; draggable?: boolean };
   constructor(options: { element?: HTMLElement; draggable?: boolean } = {}) { this.options = options; FakeMarker.instances.push(this); }
@@ -40,7 +41,7 @@ export class FakeMarker {
   }
   getLngLat() { return { lng: this.lngLat![0], lat: this.lngLat![1] }; }
   getElement() { return this.options.element!; }
-  addTo() { return this; }
+  addTo(map: unknown) { this.map = map; return this; }
   remove() { this.removed = true; return this; }
   on(event: string, cb: Handler) { (this.handlers[event] ??= []).push(cb); return this; }
   fire(event: string) { this.handlers[event]?.forEach(cb => cb()); }
