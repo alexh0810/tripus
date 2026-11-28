@@ -103,7 +103,7 @@ function mapSvg(trip: Trip, reached: Place[]) {
 }
 
 const STYLE = `
-:root{--orange:#FF8C42;--yellow:#FFF275;--cream:#FBF3EA;--wine:#A23E48;--slate:#6C8EAD;--ink:#1F2A37;--paper:#FFF9F4;--muted:#5B6472;--line:#EEDFD5;--eat:#FF3C38}
+:root{--orange:#FF8C42;--yellow:#FFF275;--cream:#FBF3EA;--wine:#A23E48;--slate:#6C8EAD;--ink:#1F2A37;--paper:#FFFFFF;--muted:#5B6472;--line:#EEDFD5;--eat:#FF3C38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:28px 16px 40px}
