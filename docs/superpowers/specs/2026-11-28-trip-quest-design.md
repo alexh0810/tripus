@@ -37,11 +37,12 @@ Editing: a place's name, note, address and pin can be edited and the place delet
 
 ## Visual style — Cozy Storybook
 
-- Colours: Paper `#FFFAF0` (background), Ink `#3D3A50` (text), Berry `#C9325A` (primary buttons, shadow `#8F2240`), Sun `#FFD166` (active tab), Mint `#06A77D` (reached), Lake `#118AB2` (Google Maps button, shadow `#0B5F7C`), Park `#D8EFD3` (map land), card shadow `#E7DCC8`.
+- Palette (coolors.co/0e7c7b-17bebb-d4f4dd-d62246-4b1d3f): Plum `#4B1D3F` (text, dark fills), Crimson `#D62246` (primary buttons, shadow `#9E1834`), Bright teal `#17BEBB` (active tab and day chip, plum text, shadow `#0F8C8A`), Deep teal `#0E7C7B` (reached checks, Google Maps button, links), Mint `#D4F4DD` (map land, avatar fallback).
+- Derived: background `#F5FBF7`, secondary text `#6E5468`, card shadow and borders `#CFE6D9`, map parks `#A6E3BC`, map water `#9FE3E1`. Player ring colours cycle Crimson, Deep teal, Plum, Bright teal.
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land Park green, roads white, water `#A0D8EF`, parks `#B5E3A8`; place pins are category emoji, greyed out until reached; trail is a dotted Berry line through reached places in reached order, starting at Home.
-- White text on Berry and Lake must pass WCAG AA contrast.
+- Map: land Mint, roads white, water `#9FE3E1`, parks `#A6E3BC`; place pins are category emoji, greyed out until reached; trail is a dotted Crimson line through reached places in reached order, starting at Home.
+- White text on Crimson and Deep teal must pass WCAG AA contrast.
 
 ## Architecture
 
