@@ -26,7 +26,7 @@ Multi-device sync, accounts, per-player movement, time slots or reordering withi
 1. **New trip** — destination, start and end dates, Home base address, players (name + profile photo from camera roll or selfie; each gets a ring colour). Button: "Start the quest ▶". Prompts to add the app to the home screen.
 2. **Main** — map on top, header "✦ Berlin Quest · Day 2 of 6". Pull-up sheet below with tabs 🏛️ Visit (n) and 🍽️ Eat & Drink (n).
    - Day chips under the tabs: All · Day 1 … Day N. Default: All before the trip, today during it. Tapping "Day 2 of 6" jumps to today.
-   - A chosen day lists its own places, then the "Any day" ones under a heading; places planned for other days are hidden. On the map those pins are hidden and the view fits Home plus that day's places.
+   - A chosen day lists its own places, then the "Any day" ones under a heading; places planned for other days are hidden. The map shows only that day's own places (other days and "Any day" places are hidden) and fits Home plus those places.
    - Row: checkbox, name, then the address (not reached; "Day 3 · address" in All when planned) or "Day 2 · 📸 4" (reached).
    - Order: unreached first, in the order added; reached below, newest first.
    - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address, day — preset to the chosen day, else "Any day").

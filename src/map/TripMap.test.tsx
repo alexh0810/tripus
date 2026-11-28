@@ -77,7 +77,7 @@ describe('TripMap', () => {
     expect(FakeMarker.instances.filter(m => m.removed)).toHaveLength(1);
   });
 
-  it('fits the chosen day and hides pins planned for other days', () => {
+  it('fits the chosen day and shows only its pins', () => {
     const trip = makeTrip({ places: [
       makePlace({ id: 'a', name: 'Tor', lat: 52.5163, lng: 13.3777, plannedDay: 2 }),
       makePlace({ id: 'b', name: 'Gallery', lat: 52.505, lng: 13.44, plannedDay: 3 }),
@@ -92,9 +92,10 @@ describe('TripMap', () => {
     const pin = (name: string) => FakeMarker.instances.map(x => x.getElement()).find(el => within(el).queryByRole('button', { name }))!;
     expect(pin('Gallery')).toBeUndefined();
     expect(pin('Tor')).toBeDefined();
-    expect(pin('Park')).toBeDefined();
+    expect(pin('Park')).toBeUndefined(); // any-day places stay in the list, not on a day's map
     rerender(<TripMap trip={trip} focusDay="all" />);
     expect(pin('Gallery')).toBeDefined();
+    expect(pin('Park')).toBeDefined();
   });
 
   it('restyles for a new theme and redraws the trail on top', () => {

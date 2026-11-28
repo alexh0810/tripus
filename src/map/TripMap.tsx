@@ -27,11 +27,11 @@ const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
 
 export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = true, fitPadding, className }: Props) {
   const padding = () => fitPadding ?? mainPadding();
-  const { planned, anyDay } = placesForDay(trip, focusDay);
-  const shown = new Set([...planned, ...anyDay].map(p => p.id));
+  // All shows every place; a chosen day shows only its own (any-day places stay in the list).
+  const { planned } = placesForDay(trip, focusDay);
+  const shown = new Set(planned.map(p => p.id));
   const fitAll = (m: maplibregl.Map, duration: number) => {
-    // A chosen day frames its own stops; with none planned, everything still shown.
-    const pts = [trip.home, ...(focusDay !== 'all' && planned.length ? planned : [...planned, ...anyDay])];
+    const pts = [trip.home, ...planned];
     m.fitBounds(boundsOf(pts), { padding: padding(), maxZoom: pts.length > 1 ? 15 : 14, duration });
   };
   const box = useRef<HTMLDivElement>(null);
