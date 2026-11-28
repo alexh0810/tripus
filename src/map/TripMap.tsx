@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { tokenPosition, trailPoints } from '../model/rules';
 import type { LatLng, Trip } from '../model/types';
 import { GroupToken } from '../ui/GroupToken';
+import { sheetHeight } from '../ui/Sheet';
 import { C } from '../ui/theme';
 import { animateMarker, boundsOf, trailGeoJson } from './geometry';
 import { HomePin, Pin } from './Pin';
@@ -18,10 +19,17 @@ type Props = {
   className?: string;
 };
 
-const MAIN_PADDING: PaddingOptions = { top: 140, bottom: 300, left: 48, right: 48 };
+// Room for the header on top and the half-open list sheet below, so pins and the token stay in view.
+const mainPadding = (): PaddingOptions =>
+  ({ top: 150, bottom: sheetHeight('half', window.innerHeight) + 48, left: 56, right: 56 });
 const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
 
-export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding = MAIN_PADDING, className }: Props) {
+export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding, className }: Props) {
+  const padding = () => fitPadding ?? mainPadding();
+  const fitAll = (m: maplibregl.Map, duration: number) => {
+    const pts = [trip.home, ...trip.places];
+    m.fitBounds(boundsOf(pts), { padding: padding(), maxZoom: pts.length > 1 ? 15 : 14, duration });
+  };
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const home = useRef<maplibregl.Marker | null>(null);
@@ -53,8 +61,7 @@ export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding = MA
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': C.orange, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
       });
-      const pts = [trip.home, ...trip.places];
-      if (pts.length > 1) m.fitBounds(boundsOf(pts), { padding: fitPadding, maxZoom: 15, duration: 0 });
+      fitAll(m, 0);
       setLoaded(true);
     });
     return () => { m.remove(); map.current = null; };
@@ -81,6 +88,15 @@ export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding = MA
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trip.places]);
 
+  const placeCount = trip.places.length;
+  const seenCount = useRef(placeCount);
+  useEffect(() => {
+    if (!loaded || !map.current || placeCount <= seenCount.current) { seenCount.current = placeCount; return; }
+    seenCount.current = placeCount;
+    fitAll(map.current, 600);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, placeCount]);
+
   useEffect(() => {
     if (!loaded) return;
     (map.current?.getSource('trail') as GeoJSONSource | undefined)?.setData(trailGeoJson(trailPoints(trip)));
@@ -91,7 +107,7 @@ export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding = MA
     const from = tokenAt.current;
     if (!token.current || (from.lat === pos.lat && from.lng === pos.lng)) return;
     tokenAt.current = pos;
-    map.current?.easeTo({ center: ll(pos), padding: fitPadding, duration: 900 });
+    map.current?.easeTo({ center: ll(pos), padding: padding(), duration: 900 });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     return animateMarker(token.current, from, pos, reduce ? 0 : 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps

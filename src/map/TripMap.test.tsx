@@ -4,6 +4,7 @@ import { tokenPosition, trailPoints } from '../model/rules';
 import { at, makePlace, makeTrip } from '../test/fixtures';
 import { FakeMap, FakeMarker, resetMapMocks } from '../test/maplibreMock';
 import { TripMap } from './TripMap';
+import { sheetHeight } from '../ui/Sheet';
 
 vi.mock('maplibre-gl', async () => (await import('../test/maplibreMock')).default);
 vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
@@ -47,6 +48,24 @@ describe('TripMap', () => {
     const reached = { ...places[1], reachedAt: at('2026-12-05', '13:00') };
     rerender(<TripMap trip={{ ...trip, places: [places[0], reached] }} />);
     expect(FakeMap.instances[0].easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [reached.lng, reached.lat] }));
+  });
+
+  it('frames Home and every stop above the half-open sheet on load', () => {
+    render(<TripMap trip={makeTrip({ places })} />);
+    act(() => FakeMap.instances[0].fire('load'));
+    const [bounds, opts] = FakeMap.instances[0].fitBounds.mock.calls[0];
+    expect(bounds).toEqual([[13.3777, 52.4935], [expect.any(Number), expect.any(Number)]]);
+    expect(opts.padding.bottom).toBeGreaterThan(sheetHeight('half', window.innerHeight));
+  });
+
+  it('refits to show a newly added place', () => {
+    const trip = makeTrip({ places });
+    const { rerender } = render(<TripMap trip={trip} />);
+    act(() => FakeMap.instances[0].fire('load'));
+    const far = makePlace({ id: 'c', name: 'Tempelhofer Feld', lat: 52.4731, lng: 13.4039 });
+    rerender(<TripMap trip={{ ...trip, places: [...places, far] }} />);
+    const [bounds] = FakeMap.instances[0].fitBounds.mock.calls.at(-1)!;
+    expect(bounds[0][1]).toBe(52.4731);
   });
 
   it('removes the pin of a deleted place', () => {

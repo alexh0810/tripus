@@ -7,6 +7,8 @@ const TOP_GAP = 120;
 
 const heights = (vh: number): Record<Snap, number> => ({ peek: PEEK, half: Math.round(vh * 0.5), full: vh - TOP_GAP });
 
+export const sheetHeight = (snap: Snap, vh: number) => heights(vh)[snap];
+
 export function Sheet({ header, children }: { header: ReactNode; children: ReactNode }) {
   const [snap, setSnap] = useState<Snap>('half');
   const [drag, setDrag] = useState<number | null>(null);
