@@ -1,12 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { importBackup } from '../backup/backup';
 import { geocode } from '../geo/geocode';
 import { fakeStore } from '../test/fakeStore';
 import { makeTrip } from '../test/fixtures';
 import { Setup } from './Setup';
 
 vi.mock('../geo/geocode', () => ({ geocode: vi.fn() }));
+vi.mock('../backup/backup', () => ({ importBackup: vi.fn() }));
 vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
 
 beforeEach(() => {
@@ -125,5 +127,34 @@ describe('Setup (trip settings)', () => {
     await waitFor(() => expect(store.updateTrip).toHaveBeenCalled());
     const players = vi.mocked(store.updateTrip).mock.calls[0][0].players!;
     expect(players[2]).toEqual({ id: expect.any(String), name: 'Kim', color: '#004E89' });
+  });
+});
+
+describe('Setup (restore from backup)', () => {
+  const pick = (file: File) => fireEvent.change(screen.getByLabelText('Restore from backup'), { target: { files: [file] } });
+
+  it('restores a backup on a fresh phone, then reloads', async () => {
+    vi.mocked(importBackup).mockResolvedValueOnce(makeTrip());
+    const onRestored = vi.fn();
+    render(<Setup store={fakeStore(null)} toast={vi.fn()} onDone={vi.fn()} onRestored={onRestored} />);
+    const file = new File(['{}'], 'tripus-berlin.json', { type: 'application/json' });
+    pick(file);
+    await waitFor(() => expect(onRestored).toHaveBeenCalled());
+    expect(importBackup).toHaveBeenCalledWith(file);
+  });
+
+  it('shows the error for a file that is not a backup', async () => {
+    vi.mocked(importBackup).mockRejectedValueOnce(new Error('Not a TripUs backup'));
+    const toast = vi.fn();
+    const onRestored = vi.fn();
+    render(<Setup store={fakeStore(null)} toast={toast} onDone={vi.fn()} onRestored={onRestored} />);
+    pick(new File(['nope'], 'notes.json'));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('Not a TripUs backup'));
+    expect(onRestored).not.toHaveBeenCalled();
+  });
+
+  it('is not offered in trip settings', () => {
+    render(<Setup store={fakeStore(makeTrip())} toast={vi.fn()} onDone={vi.fn()} onBack={vi.fn()} />);
+    expect(screen.queryByLabelText('Restore from backup')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { importBackup } from '../backup/backup';
 import { geocode } from '../geo/geocode';
 import { PLAYER_COLORS, type Player } from '../model/types';
 import { Avatar } from '../ui/Avatar';
@@ -15,9 +16,9 @@ const newPlayer = (i: number): DraftPlayer => ({ id: crypto.randomUUID(), name: 
 const INPUT = 'h-12 rounded-[14px] border-2 border-line bg-paper px-3.5 text-base font-normal text-ink';
 const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 
-type Props = { store: Store; toast: Toast; onDone: () => void; onBack?: () => void };
+type Props = { store: Store; toast: Toast; onDone: () => void; onBack?: () => void; onRestored?: () => void };
 
-export function Setup({ store, toast, onDone, onBack }: Props) {
+export function Setup({ store, toast, onDone, onBack, onRestored = () => location.reload() }: Props) {
   const trip = store.trip;
   const [dest, setDest] = useState(trip?.destination ?? '');
   const [start, setStart] = useState(trip?.startDate ?? '');
@@ -73,6 +74,18 @@ export function Setup({ store, toast, onDone, onBack }: Props) {
       toast("Couldn't save the trip. Try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function restore(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      await importBackup(file); // saved straight to storage; reload picks it up
+      onRestored();
+    } catch (e) {
+      toast(e instanceof Error && e.message ? e.message : "That file isn't a TripUs backup.");
     }
   }
 
@@ -135,6 +148,13 @@ export function Setup({ store, toast, onDone, onBack }: Props) {
       <Button onClick={save} disabled={busy} className="mt-1">
         {onBack ? 'Save changes' : <>Start the quest <ChevronRightIcon /></>}
       </Button>
+      {!onBack && (
+        <label className="relative min-h-11 cursor-pointer self-center text-sm font-bold text-navy underline">
+          Restore from backup
+          <input type="file" accept="application/json,.json" aria-label="Restore from backup" className="absolute size-px opacity-0"
+            onChange={e => restore(e.currentTarget)} />
+        </label>
+      )}
     </Page>
   );
 }
