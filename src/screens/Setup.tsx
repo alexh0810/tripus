@@ -93,9 +93,9 @@ export function Setup({ store, toast, onDone, onBack, onRestored = () => locatio
     <Page>
       {onBack
         ? <><IconButton label="Back to map" onClick={onBack}><ChevronLeftIcon /></IconButton>
-            <h1 className="m-0 font-display text-3xl font-semibold text-wine">Trip settings</h1></>
+            <h1 className="m-0 font-display text-3xl font-semibold text-taupe">Trip settings</h1></>
         : <div className="flex flex-col gap-1.5 pt-6">
-            <h1 className="m-0 font-hand text-5xl text-wine">TripUs</h1>
+            <h1 className="m-0 font-hand text-5xl text-taupe">TripUs</h1>
             <p className="m-0 text-muted">Plan it like a quest. Keep it like a scrapbook.</p>
           </div>}
       {!onBack && <InstallHint />}
@@ -149,7 +149,7 @@ export function Setup({ store, toast, onDone, onBack, onRestored = () => locatio
         {onBack ? 'Save changes' : <>Start the quest <ChevronRightIcon /></>}
       </Button>
       {!onBack && (
-        <label className="relative min-h-11 cursor-pointer self-center text-sm font-bold text-wine underline">
+        <label className="relative min-h-11 cursor-pointer self-center text-sm font-bold text-taupe underline">
           Restore from backup
           <input type="file" accept="application/json,.json" aria-label="Restore from backup" className="absolute size-px opacity-0"
             onChange={e => restore(e.currentTarget)} />

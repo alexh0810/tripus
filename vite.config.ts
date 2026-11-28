@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'TripUs',
         short_name: 'TripUs',
-        theme_color: '#FF8C42',
+        theme_color: '#F87575',
         background_color: '#FFFFFF',
         display: 'standalone',
         start_url: '.',

@@ -126,7 +126,7 @@ describe('Setup (trip settings)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(store.updateTrip).toHaveBeenCalled());
     const players = vi.mocked(store.updateTrip).mock.calls[0][0].players!;
-    expect(players[2]).toEqual({ id: expect.any(String), name: 'Kim', color: '#A23E48' });
+    expect(players[2]).toEqual({ id: expect.any(String), name: 'Kim', color: '#7E6C6C' });
   });
 });
 

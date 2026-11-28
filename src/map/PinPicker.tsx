@@ -13,7 +13,7 @@ export function PinPicker({ value, onChange, className }: Props) {
 
   useEffect(() => {
     const map = new maplibregl.Map({ container: box.current!, style: STYLE, center: [value.lng, value.lat], zoom: 15 });
-    const marker = new maplibregl.Marker({ draggable: true, color: C.orange }).setLngLat([value.lng, value.lat]).addTo(map);
+    const marker = new maplibregl.Marker({ draggable: true, color: C.coral }).setLngLat([value.lng, value.lat]).addTo(map);
     marker.on('dragend', () => {
       const p = marker.getLngLat();
       changed.current({ lat: p.lat, lng: p.lng });

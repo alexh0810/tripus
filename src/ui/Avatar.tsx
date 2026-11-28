@@ -18,7 +18,7 @@ export function Avatar({ player, size = 'md', src, empty }: Props) {
   const s = SIZE[size];
   return (
     <span
-      className={`inline-flex flex-none items-center justify-center overflow-hidden rounded-full border-white bg-yellow font-display font-semibold text-ink ${s.box}`}
+      className={`inline-flex flex-none items-center justify-center overflow-hidden rounded-full border-white bg-pink font-display font-semibold text-ink ${s.box}`}
       style={{ boxShadow: `0 0 0 ${s.ring}px ${player.color}` }}
     >
       {url ? <img src={url} alt="" className="size-full object-cover" /> : (empty ?? initialOf(player.name))}

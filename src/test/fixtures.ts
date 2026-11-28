@@ -26,8 +26,8 @@ export function makeTrip(over: Partial<Trip> = {}): Trip {
     endDate: '2026-12-10',
     home: { address: 'Torstraße 1, 10119 Berlin', lat: 52.5291, lng: 13.4013 },
     players: [
-      { id: 'p1', name: 'Alex', color: '#FF8C42' },
-      { id: 'p2', name: 'Sam', color: '#6C8EAD' },
+      { id: 'p1', name: 'Alex', color: '#F87575' },
+      { id: 'p2', name: 'Sam', color: '#5C95FF' },
     ],
     places: [],
     ...over,

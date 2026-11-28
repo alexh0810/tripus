@@ -39,12 +39,12 @@ Editing: a place's name, note, address and pin can be edited and the place delet
 
 ## Visual style — Cozy Storybook
 
-- Palette (coolors.co/fff275-ff8c42-ff3c38-a23e48-6c8ead): Orange `#FF8C42` (primary buttons with Ink text, shadow `#D96A26`), Yellow `#FFF275` (active tab, day badge, avatar fallback; shadow `#D9C843`), Red `#FF3C38` (Eat pins, trail), Wine `#A23E48` (title, links, chip text, Google Maps button with white text; shadow `#7A2C35`), Slate `#6C8EAD` (reached checks, Visit pins, map water tint); deep Slate `#4F7393` (active day chip with white text, Visit chip text). Slate is too light for white text (3.4:1), so text sits on Wine instead.
-- Derived: Ink `#1F2A37` (body text), background white `#FFFFFF`, map land `#FBF3EA` (warm neutral, not yellow: yellow-tinted surfaces read green), secondary text `#5B6472`, card shadow and borders `#EEDFD5`, map parks `#F6E2D3`, map water `#C3D4E4`, Eat chip text `#B3201D` on `#FFE0DE`. Player ring colours cycle Orange, Slate, Wine, Red (Yellow is too pale on the map).
+- Palette (coolors.co/7e6c6c-f87575-ffa9a3-b9e6ff-5c95ff): Coral `#F87575` (primary buttons with Ink text, shadow `#D95A5A`; trail), Sky `#B9E6FF` (active tab, day badge; shadow `#86C3E6`), Pink `#FFA9A3` (avatar fallback), Taupe `#7E6C6C` (title, links, district labels, Google Maps button with white text; shadow `#5E5050`), Blue `#5C95FF` (Visit pins). Blue is too light for white text (2.9:1), so the active day chip, reached checks and Visit chip text use deep Blue `#2A62CC`.
+- Derived: Ink `#2E2626` (body text), background white `#FFFFFF`, map land `#FBF6F5` (near-neutral; tinted surfaces shift the whole look), secondary text `#6B5E5E`, card shadow and borders `#EFE4E3`, map parks `#FFE8E6`, map water `#CFEDFF`, Eat pins `#E05656` (Coral is too light for icons on white), Eat chip text `#B83A3A` on `#FFE6E4`, Visit chip tint `#E8F0FF`. Player ring colours cycle Coral, Blue, Taupe, Pink.
 - White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land `#FBF3EA`, roads white, water `#C3D4E4`, parks `#F6E2D3`; place pins are category emoji, greyed out until reached; trail is a dotted Red line through reached places in reached order, starting at Home.
+- Map: land `#FBF6F5`, roads white, water `#CFEDFF`, parks `#FFE8E6`; place pins are category icons, greyed out until reached; trail is a dotted Coral line through reached places in reached order, starting at Home.
 - All text and icon colours must pass WCAG AA contrast.
 
 ## Architecture

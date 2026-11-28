@@ -10,7 +10,7 @@ const place = (over: Partial<Place>): Place => ({
 const trip: Trip = {
   id: 't', destination: 'Berlin', startDate: '2026-12-05', endDate: '2026-12-10',
   home: { address: 'Torstraße 1', lat: 52.53, lng: 13.40 },
-  players: [{ id: 'p', name: 'Alex', color: '#FF8C42', avatarPhotoId: 'av' }],
+  players: [{ id: 'p', name: 'Alex', color: '#F87575', avatarPhotoId: 'av' }],
   places: [
     place({ id: 'a', name: 'Brandenburger Tor', lat: 52.516, lng: 13.377, reachedAt: at(5), photoIds: ['ph1', 'ph2'], memory: 'Sunset <script>alert(1)</script>' }),
     place({ id: 'b', name: 'Curry 36', category: 'eat', lat: 52.49, lng: 13.388, reachedAt: at(6) }),
@@ -61,14 +61,14 @@ test('memory notes are escaped and stops without one show none', () => {
 test('photos are inlined as polaroids, the avatar as a face', () => {
   const h = html();
   expect(h.match(/<div class="polaroid"><img src="data:image\/jpeg;base64,/g)).toHaveLength(2);
-  expect(h).toContain('<span class="avatar" style="box-shadow:0 0 0 3px #FF8C42"><img src="data:image/jpeg;base64,CCC" alt=""></span>');
+  expect(h).toContain('<span class="avatar" style="box-shadow:0 0 0 3px #F87575"><img src="data:image/jpeg;base64,CCC" alt=""></span>');
 });
 
 test('map: trail from Home through each stop, numbered pins coloured by category, labels and caption', () => {
   const h = html();
   expect(h.match(/<polyline points="([^"]+)"/)![1].trim().split(' ')).toHaveLength(3);
-  expect(h).toMatch(/stroke="#6C8EAD"\/><text class="num"[^>]*>1<\/text>/);
-  expect(h).toMatch(/stroke="#FF3C38"\/><text class="num"[^>]*>2<\/text>/);
+  expect(h).toMatch(/stroke="#5C95FF"\/><text class="num"[^>]*>1<\/text>/);
+  expect(h).toMatch(/stroke="#E05656"\/><text class="num"[^>]*>2<\/text>/);
   expect(h).toMatch(/<text class="label"[^>]*>Home<\/text>/);
   expect(h).toMatch(/<text class="label"[^>]*>Curry 36<\/text>/);
   expect(h).toContain('Dotted line: the order we got there, starting at Home.');

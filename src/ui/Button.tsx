@@ -3,14 +3,14 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 type Variant = 'primary' | 'maps' | 'secondary';
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'h-14 bg-orange text-ink text-lg shadow-pop-orange',
-  maps: 'h-13 bg-wine text-white text-[17px] shadow-pop-wine',
+  primary: 'h-14 bg-coral text-ink text-lg shadow-pop-coral',
+  maps: 'h-13 bg-taupe text-white text-[17px] shadow-pop-taupe',
   secondary: 'h-12 border-2 border-line bg-white text-ink text-base shadow-pop-line',
 };
 
 const BASE =
   'inline-flex w-full flex-none items-center justify-center gap-2 rounded-full px-5 font-display font-semibold no-underline ' +
-  'transition-transform active:translate-y-1 active:shadow-none disabled:opacity-60 disabled:active:translate-y-0';
+  'transition-transform active:tranblue-y-1 active:shadow-none disabled:opacity-60 disabled:active:tranblue-y-0';
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; href?: string; children: ReactNode };
 

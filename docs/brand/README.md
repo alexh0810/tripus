@@ -6,7 +6,7 @@ App name: **TripUs**. Chosen 2026-11-28: logo **B, "Snappy the camera"**, with a
 
 - `icon.svg`: full-bleed square, 160-unit viewBox, rendered at 512 px. iOS and Android round the corners themselves, so the square has none. The camera stays inside the central 80% circle, so it also works as a maskable Android icon.
 - Use it as `public/icon.svg` (master plan Task 9) in place of the placeholder pin.
-- Colours: Orange `#FF8C42` background, Cream `#FFF9F4` body, Navy `#A23E48` band, Ink `#1F2A37` lens, eyes and viewfinder, Blue `#6C8EAD` lens ring, Peach `#FFF275` blush and flash.
+- Colours: Orange `#F87575` background, Cream `#FFF9F4` body, Navy `#7E6C6C` band, Ink `#2E2626` lens, eyes and viewfinder, Blue `#5C95FF` lens ring, Peach `#B9E6FF` blush and flash.
 
 ## Fonts
 

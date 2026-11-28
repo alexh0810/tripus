@@ -51,7 +51,7 @@ export interface NewPlaceInput extends LatLng {
   plannedDay?: number;
 }
 
-export const PLAYER_COLORS = ['#FF8C42', '#6C8EAD', '#A23E48', '#FF3C38'];
+export const PLAYER_COLORS = ['#F87575', '#5C95FF', '#7E6C6C', '#FFA9A3'];
 export const MEMORY_MAX = 200;
 
 export type DayFilter = number | 'all';

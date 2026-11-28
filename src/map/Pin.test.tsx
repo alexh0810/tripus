@@ -9,14 +9,14 @@ describe('Pin', () => {
     render(<Pin place={makePlace({ id: 'a', name: 'Museumsinsel' })} />);
     const pin = screen.getByRole('button', { name: 'Museumsinsel' });
     expect(pin).toHaveAttribute('data-reached', 'false');
-    expect(pin).toHaveStyle({ borderColor: '#E3D2C6' });
+    expect(pin).toHaveStyle({ borderColor: '#E3D7D6' });
   });
 
-  it('turns Blue for a reached Visit place and Eat-orange for a reached Eat place', () => {
+  it('turns Blue for a reached Visit place and Eat-coral for a reached Eat place', () => {
     const { rerender } = render(<Pin place={makePlace({ id: 'a', name: 'Museumsinsel', reachedAt: 5 })} />);
-    expect(screen.getByRole('button', { name: 'Museumsinsel' })).toHaveStyle({ borderColor: '#6C8EAD' });
+    expect(screen.getByRole('button', { name: 'Museumsinsel' })).toHaveStyle({ borderColor: '#5C95FF' });
     rerender(<Pin place={makePlace({ id: 'b', name: 'Curry 36', category: 'eat', reachedAt: 5 })} />);
-    expect(screen.getByRole('button', { name: 'Curry 36' })).toHaveStyle({ borderColor: '#FF3C38' });
+    expect(screen.getByRole('button', { name: 'Curry 36' })).toHaveStyle({ borderColor: '#E05656' });
   });
 
   it('opens the place on tap', async () => {

@@ -6,7 +6,7 @@ vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
 
 describe('GroupToken', () => {
   it('shows every player face in one token', () => {
-    render(<GroupToken players={[{ id: 'p1', name: 'Alex', color: '#FF8C42' }, { id: 'p2', name: 'Sam', color: '#6C8EAD' }]} />);
+    render(<GroupToken players={[{ id: 'p1', name: 'Alex', color: '#F87575' }, { id: 'p2', name: 'Sam', color: '#5C95FF' }]} />);
     const token = screen.getByRole('img', { name: 'Group: Alex, Sam' });
     expect(token).toHaveTextContent('AS');
   });

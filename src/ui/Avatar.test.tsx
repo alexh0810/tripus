@@ -6,17 +6,17 @@ vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: (id?: string) => (id ? `bl
 
 describe('Avatar', () => {
   it('shows the initial when there is no photo', () => {
-    render(<Avatar player={{ id: 'p1', name: 'alex', color: '#FF8C42' }} />);
+    render(<Avatar player={{ id: 'p1', name: 'alex', color: '#F87575' }} />);
     expect(screen.getByText('A')).toBeInTheDocument();
   });
 
   it('shows the stored photo', () => {
-    const { container } = render(<Avatar player={{ id: 'p1', name: 'Alex', color: '#FF8C42', avatarPhotoId: 'ph1' }} />);
+    const { container } = render(<Avatar player={{ id: 'p1', name: 'Alex', color: '#F87575', avatarPhotoId: 'ph1' }} />);
     expect(container.querySelector('img')).toHaveAttribute('src', 'blob:ph1');
   });
 
   it('prefers src over the stored photo', () => {
-    const { container } = render(<Avatar src="blob:preview" player={{ id: 'p1', name: 'Alex', color: '#FF8C42', avatarPhotoId: 'ph1' }} />);
+    const { container } = render(<Avatar src="blob:preview" player={{ id: 'p1', name: 'Alex', color: '#F87575', avatarPhotoId: 'ph1' }} />);
     expect(container.querySelector('img')).toHaveAttribute('src', 'blob:preview');
   });
 
