@@ -8,33 +8,33 @@
 @import "maplibre-gl/dist/maplibre-gl.css" layer(components);
 
 @theme {
-  --color-orange: #FF6B35;
-  --color-peach: #F7C59F;
-  --color-cream: #EFEFD0;
-  --color-navy: #004E89;
-  --color-blue: #1A659E;
-  --color-ink: #0D2B45;
-  --color-paper: #FAFAEE;
-  --color-muted: #4A5D70;
-  --color-line: #E6E1C4;
-  --color-park: #E3E6BE;
-  --color-water: #BFD7EA;
-  --color-eat: #E8541E;
-  --color-eat-ink: #A63A12;
-  --color-eat-tint: #FDE3D6;
-  --color-visit-tint: #DCE8F3;
-  --color-handle: #DDD8BC;
+  --color-orange: #FF8C42;
+  --color-yellow: #FFF275;
+  --color-cream: #FFF8D6;
+  --color-wine: #A23E48;
+  --color-slate: #6C8EAD;
+  --color-ink: #1F2A37;
+  --color-paper: #FFFDF2;
+  --color-muted: #5B6472;
+  --color-line: #EFE6C4;
+  --color-park: #EEEDC0;
+  --color-water: #CBD9E6;
+  --color-eat: #FF3C38;
+  --color-eat-ink: #B3201D;
+  --color-eat-tint: #FFE0DE;
+  --color-visit-tint: #E3EBF3;
+  --color-handle: #E5DCB8;
   --color-check-off: #7D8896;
-  --color-dash: #B9B08A;
+  --color-dash: #C2B486;
 
-  --shadow-card: 0 3px 0 #E6E1C4;
-  --shadow-pop-line: 0 4px 0 #E6E1C4;
-  --shadow-pop-orange: 0 4px 0 #C94A1C;
-  --shadow-pop-blue: 0 4px 0 #004E89;
-  --shadow-pop-peach: 0 3px 0 #E0A57A;
-  --shadow-sheet: 0 -6px 20px rgba(13, 43, 69, 0.12);
-  --shadow-photo: 0 3px 8px rgba(13, 43, 69, 0.2);
-  --shadow-toast: 0 6px 16px rgba(13, 43, 69, 0.3);
+  --shadow-card: 0 3px 0 #EFE6C4;
+  --shadow-pop-line: 0 4px 0 #EFE6C4;
+  --shadow-pop-orange: 0 4px 0 #D96A26;
+  --shadow-pop-wine: 0 4px 0 #7A2C35;
+  --shadow-pop-yellow: 0 3px 0 #D9C843;
+  --shadow-sheet: 0 -6px 20px rgba(31, 42, 55, 0.12);
+  --shadow-photo: 0 3px 8px rgba(31, 42, 55, 0.2);
+  --shadow-toast: 0 6px 16px rgba(31, 42, 55, 0.3);
 
   --font-hand: "Gochi Hand", cursive;
   --font-display: "Fredoka", sans-serif;
@@ -50,7 +50,7 @@
     font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
   }
-  a { color: var(--color-navy); }
+  a { color: var(--color-wine); }
   button { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-slate); outline-offset: 2px; }
 }

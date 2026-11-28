@@ -4,7 +4,7 @@ type Variant = 'primary' | 'maps' | 'secondary';
 
 const VARIANT: Record<Variant, string> = {
   primary: 'h-14 bg-orange text-ink text-lg shadow-pop-orange',
-  maps: 'h-13 bg-blue text-white text-[17px] shadow-pop-blue',
+  maps: 'h-13 bg-wine text-white text-[17px] shadow-pop-wine',
   secondary: 'h-12 border-2 border-line bg-white text-ink text-base shadow-pop-line',
 };
 

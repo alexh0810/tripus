@@ -39,12 +39,12 @@ Editing: a place's name, note, address and pin can be edited and the place delet
 
 ## Visual style — Cozy Storybook
 
-- Palette (coolors.co/ff6b35-f7c59f-efefd0-004e89-1a659e): Orange `#FF6B35` (primary buttons with Ink text, shadow `#C94A1C`; trail), Peach `#F7C59F` (active tab, day chip, avatar fallback; shadow `#E0A57A`), Cream `#EFEFD0` (map land), Navy `#004E89` (title, chips, link text), Blue `#1A659E` (Google Maps button, reached checks, Visit pins; shadow `#004E89`).
-- Derived: Ink `#0D2B45` (body text), background `#FAFAEE`, secondary text `#4A5D70`, card shadow and borders `#E6E1C4`, map parks `#E3E6BE`, map water `#BFD7EA`, Eat pin icon `#E8541E` (Orange is too light for icons on white). Player ring colours cycle Orange, Blue, Navy, Peach.
+- Palette (coolors.co/fff275-ff8c42-ff3c38-a23e48-6c8ead): Orange `#FF8C42` (primary buttons with Ink text, shadow `#D96A26`; trail), Yellow `#FFF275` (active tab, day badge, avatar fallback; shadow `#D9C843`), Red `#FF3C38` (Eat pins), Wine `#A23E48` (title, links, chip text, Google Maps button with white text; shadow `#7A2C35`), Slate `#6C8EAD` (reached checks, Visit pins). Slate is too light for white text (3.4:1), so text sits on Wine instead.
+- Derived: Ink `#1F2A37` (body text), background `#FFFDF2`, map land `#FFF8D6`, secondary text `#5B6472`, card shadow and borders `#EFE6C4`, map parks `#EEEDC0`, map water `#CBD9E6`, Eat chip text `#B3201D` on `#FFE0DE`. Player ring colours cycle Orange, Slate, Wine, Red (Yellow is too pale on the map).
 - White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land Cream, roads white, water `#BFD7EA`, parks `#E3E6BE`; place pins are category emoji, greyed out until reached; trail is a dotted Orange line through reached places in reached order, starting at Home.
+- Map: land `#FFF8D6`, roads white, water `#CBD9E6`, parks `#EEEDC0`; place pins are category emoji, greyed out until reached; trail is a dotted Orange line through reached places in reached order, starting at Home.
 - All text and icon colours must pass WCAG AA contrast.
 
 ## Architecture

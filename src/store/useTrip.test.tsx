@@ -43,7 +43,7 @@ beforeEach(async () => {
 
 test('createTrip assigns ids and ring colours in order, and returns the trip', async () => {
   const { result } = await setup();
-  expect(result.current.trip?.players.map((p) => p.color)).toEqual(['#FF6B35', '#1A659E']);
+  expect(result.current.trip?.players.map((p) => p.color)).toEqual(['#FF8C42', '#6C8EAD']);
   expect(setupResult?.id).toBe(result.current.trip?.id);
   expect(result.current.trip?.places).toEqual([]);
 });

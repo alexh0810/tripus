@@ -36,7 +36,7 @@ export const STYLE: StyleSpecification = {
       id: 'districts', type: 'symbol', source: 'omt', 'source-layer': 'place',
       filter: ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]],
       layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': 12 },
-      paint: { 'text-color': C.navy, 'text-halo-color': C.cream, 'text-halo-width': 1.5 },
+      paint: { 'text-color': C.wine, 'text-halo-color': C.cream, 'text-halo-width': 1.5 },
     },
   ],
 };

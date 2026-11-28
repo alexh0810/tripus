@@ -5,9 +5,9 @@ const layer = (id: string) => STYLE.layers.find(l => l.id === id) as { paint: Re
 
 describe('storybook map style', () => {
   it('uses the spec map colours', () => {
-    expect(layer('land').paint['background-color']).toBe('#EFEFD0');
-    expect(layer('water').paint['fill-color']).toBe('#BFD7EA');
-    expect(layer('park').paint['fill-color']).toBe('#E3E6BE');
+    expect(layer('land').paint['background-color']).toBe('#FFF8D6');
+    expect(layer('water').paint['fill-color']).toBe('#CBD9E6');
+    expect(layer('park').paint['fill-color']).toBe('#EEEDC0');
     expect(layer('roads').paint['line-color']).toBe('#FFFFFF');
   });
 

@@ -42,7 +42,7 @@ export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onTog
       <div className="flex gap-1.5 overflow-x-auto px-5 pt-2 pb-1 [scrollbar-width:none]">
         {days.map(d => (
           <button key={d} type="button" aria-pressed={day === d} onClick={() => onDay(d)}
-            className={`h-8 flex-none rounded-full px-3 text-sm font-bold ${day === d ? 'bg-ink text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_#E6E1C4]'}`}>
+            className={`h-8 flex-none rounded-full px-3 text-sm font-bold ${day === d ? 'bg-ink text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_#EFE6C4]'}`}>
             {d === 'all' ? 'All' : `Day ${d}`}
           </button>
         ))}
@@ -58,7 +58,7 @@ export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onTog
         <div className="flex flex-col items-start gap-2">
           <h1 className="m-0 rounded-full bg-white px-4 py-2 font-display text-xl font-semibold shadow-card">TripUs {trip.destination}</h1>
           <button type="button" onClick={() => onDay(today)}
-            className="m-0 rounded-full border-0 bg-peach px-4 py-2 font-display text-[15px] font-semibold text-ink shadow-pop-peach">
+            className="m-0 rounded-full border-0 bg-yellow px-4 py-2 font-display text-[15px] font-semibold text-ink shadow-pop-yellow">
             Day {today} of {tripDayCount(trip)}
           </button>
         </div>
@@ -86,7 +86,7 @@ export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onTog
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={active} onClick={onClick}
-      className={`flex h-10 items-center gap-1.5 rounded-full px-4 font-display text-base font-semibold ${active ? 'bg-peach text-ink' : 'bg-transparent text-muted'}`}>
+      className={`flex h-10 items-center gap-1.5 rounded-full px-4 font-display text-base font-semibold ${active ? 'bg-yellow text-ink' : 'bg-transparent text-muted'}`}>
       {children}
     </button>
   );
@@ -103,7 +103,7 @@ function PlaceRow({ trip, place, showPlan, onToggle, onOpen }: { trip: Trip; pla
       <button type="button" aria-label={`${reached ? 'Mark as not visited' : 'Mark as reached'}: ${place.name}`}
         onClick={() => onToggle(place.id)} className="flex size-11 flex-none items-center justify-center">
         {reached
-          ? <span className="flex size-[26px] items-center justify-center rounded-[9px] bg-blue text-white"><CheckIcon width={16} height={16} /></span>
+          ? <span className="flex size-[26px] items-center justify-center rounded-[9px] bg-slate text-white"><CheckIcon width={16} height={16} /></span>
           : <span className="size-[26px] rounded-[9px] border-[3px] border-check-off" />}
       </button>
       <button type="button" onClick={() => onOpen(place.id)}

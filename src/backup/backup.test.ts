@@ -7,7 +7,7 @@ import type { Trip } from '../model/types';
 const trip = (photoId: string, avatarId: string): Trip => ({
   id: 't', destination: 'Berlin', startDate: '2026-12-05', endDate: '2026-12-10',
   home: { address: 'Torstraße 1', lat: 52.53, lng: 13.4 },
-  players: [{ id: 'p', name: 'Alex', color: '#FF6B35', avatarPhotoId: avatarId }],
+  players: [{ id: 'p', name: 'Alex', color: '#FF8C42', avatarPhotoId: avatarId }],
   places: [{ id: 'a', category: 'visit', name: 'Tor', note: '', address: 'Pariser Platz', lat: 52.5, lng: 13.3,
     createdAt: 1, reachedAt: 2, memory: 'Sunset!', photoIds: [photoId] }],
 });

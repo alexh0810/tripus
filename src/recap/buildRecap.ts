@@ -78,7 +78,7 @@ const LOGO_SYMBOL = `<symbol id="logo" viewBox="0 0 160 160">${logoSvg
   .replace(/<title>[\s\S]*?<\/title>/, '')
   .trim()}</symbol>`;
 
-const RING = { visit: '#1A659E', eat: '#E8541E' } as const;
+const RING = { visit: '#6C8EAD', eat: '#FF3C38' } as const;
 const TAG = { visit: 'Visit', eat: 'Eat &amp; Drink' } as const;
 
 function mapSvg(trip: Trip, reached: Place[]) {
@@ -91,34 +91,34 @@ function mapSvg(trip: Trip, reached: Place[]) {
     return `<text class="label" x="${f(right ? x + 20 : x - 20)}" y="${f(y + 4)}"${right ? '' : ' text-anchor="end"'}>${esc(text)}</text>`;
   };
   const [home, ...stops] = pts;
-  const homePin = `<circle cx="${f(home.x)}" cy="${f(home.y)}" r="15" fill="#fff" stroke="#0D2B45" stroke-width="3"/>`
-    + `<path d="M${f(home.x - 7)} ${f(home.y + 1)}l7-6 7 6M${f(home.x - 5)} ${f(home.y)}v7h10v-7" fill="none" stroke="#0D2B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const homePin = `<circle cx="${f(home.x)}" cy="${f(home.y)}" r="15" fill="#fff" stroke="#1F2A37" stroke-width="3"/>`
+    + `<path d="M${f(home.x - 7)} ${f(home.y + 1)}l7-6 7 6M${f(home.x - 5)} ${f(home.y)}v7h10v-7" fill="none" stroke="#1F2A37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const pins = stops.map((p, i) =>
     `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="14" fill="#fff" stroke-width="3" stroke="${RING[reached[i].category]}"/>`
     + `<text class="num" x="${f(p.x)}" y="${f(p.y + 5)}" text-anchor="middle">${i + 1}</text>`).join('');
   const labels = [label(home.x, home.y, 'Home'), ...stops.map((p, i) => label(p.x, p.y, reached[i].name))].join('');
   return `<svg viewBox="0 0 ${MAP_W} ${h}" role="img" aria-label="Trail map: Home, then ${plural(reached.length, 'stop')} in the order the group reached them">`
-    + `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#FF6B35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"/>`
+    + `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#FF8C42" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"/>`
     + `${homePin}${pins}${labels}</svg>`;
 }
 
 const STYLE = `
-:root{--orange:#FF6B35;--peach:#F7C59F;--cream:#EFEFD0;--navy:#004E89;--blue:#1A659E;--ink:#0D2B45;--paper:#FAFAEE;--muted:#4A5D70;--line:#E6E1C4;--eat:#E8541E}
+:root{--orange:#FF8C42;--yellow:#FFF275;--cream:#FFF8D6;--wine:#A23E48;--slate:#6C8EAD;--ink:#1F2A37;--paper:#FFFDF2;--muted:#5B6472;--line:#EFE6C4;--eat:#FF3C38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:28px 16px 40px}
 h1,h2,h3{margin:0;font-weight:600;font-family:Fredoka,system-ui,sans-serif}
 .cover{display:flex;align-items:center;gap:14px}
 .cover svg{width:64px;height:64px;border-radius:16px;flex:none}
-.word{font-family:"Gochi Hand",cursive;font-weight:400;font-size:40px;line-height:1;color:var(--navy)}
+.word{font-family:"Gochi Hand",cursive;font-weight:400;font-size:40px;line-height:1;color:var(--wine)}
 .dates{color:var(--muted);margin:2px 0 0}
 .players{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}
 .player{margin:0;text-align:center;font-weight:700;font-size:13px;width:60px;overflow:hidden;text-overflow:ellipsis}
-.avatar{width:52px;height:52px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:Fredoka;font-weight:600;font-size:22px;margin:0 auto 6px;background:var(--peach)}
+.avatar{width:52px;height:52px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:Fredoka;font-weight:600;font-size:22px;margin:0 auto 6px;background:var(--yellow)}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
 .stat{background:#fff;border-radius:16px;box-shadow:0 3px 0 var(--line);padding:10px 8px;text-align:center}
-.stat b{display:block;font-family:Fredoka;font-weight:600;font-size:26px;color:var(--navy);line-height:1.1}
+.stat b{display:block;font-family:Fredoka;font-weight:600;font-size:26px;color:var(--wine);line-height:1.1}
 .stat span{font-size:12px;color:var(--muted)}
 .map{background:var(--cream);border-radius:24px;overflow:hidden;margin:0 0 6px}
 .map svg{display:block;width:100%;height:auto}
@@ -126,17 +126,17 @@ h1,h2,h3{margin:0;font-weight:600;font-family:Fredoka,system-ui,sans-serif}
 .map .num{font:600 13px Fredoka,sans-serif;fill:var(--ink)}
 .mapnote{font-size:12px;color:var(--muted);text-align:center;margin:0 0 28px}
 .day{margin-bottom:28px}
-.chip{display:inline-flex;align-items:baseline;gap:8px;background:var(--peach);box-shadow:0 3px 0 #E0A57A;border-radius:999px;padding:6px 16px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:baseline;gap:8px;background:var(--yellow);box-shadow:0 3px 0 #D9C843;border-radius:999px;padding:6px 16px;margin-bottom:14px}
 .chip h2{font-size:20px}.chip small{font-size:14px;color:var(--ink)}
 .stop{background:#fff;border-radius:16px;box-shadow:0 3px 0 var(--line);padding:14px 14px 18px;margin-bottom:14px}
 .stop h3{font-size:18px;display:flex;align-items:center;gap:10px}
 .n{width:28px;height:28px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
-.n.visit{background:var(--blue)}.n.eat{background:var(--eat)}
+.n.visit{background:var(--slate)}.n.eat{background:var(--eat)}
 .tag{margin-left:auto;font:700 12px Nunito,sans-serif;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.tag.visit{background:#DCE8F3;color:var(--navy)}.tag.eat{background:#FDE3D6;color:#A63A12}
-.memory{font-family:"Gochi Hand",cursive;font-size:21px;line-height:1.25;color:var(--navy);margin:10px 0 0 38px}
+.tag.visit{background:#E3EBF3;color:var(--wine)}.tag.eat{background:#FFE0DE;color:#B3201D}
+.memory{font-family:"Gochi Hand",cursive;font-size:21px;line-height:1.25;color:var(--wine);margin:10px 0 0 38px}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 4px 0}
-.polaroid{position:relative;background:#fff;padding:5px 5px 18px;box-shadow:0 3px 8px rgba(13,43,69,.2)}
+.polaroid{position:relative;background:#fff;padding:5px 5px 18px;box-shadow:0 3px 8px rgba(31,42,55,.2)}
 .polaroid:nth-child(odd){transform:rotate(-3deg)}.polaroid:nth-child(even){transform:rotate(3deg)}
 .polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .polaroid::before{content:"";position:absolute;top:-7px;left:50%;width:42%;height:13px;transform:translateX(-50%) rotate(-4deg);background:rgba(247,197,159,.85)}

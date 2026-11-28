@@ -13,7 +13,7 @@ type Props = { store: Store; defaultCategory: Category; defaultDay?: number; onD
 const INPUT = 'rounded-[14px] border-2 border-line bg-white px-3.5 text-base font-normal text-ink';
 const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 const ON = 'bg-ink text-white';
-const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#E6E1C4]';
+const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#EFE6C4]';
 
 export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, toast }: Props) {
   const trip = store.trip!;
@@ -65,7 +65,7 @@ export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, t
         <PinPicker value={pin} onChange={setPin} className="h-80 overflow-hidden rounded-3xl" />
         <Button onClick={save} disabled={busy}>Save place</Button>
         <button type="button" onClick={() => setPin(null)}
-          className="min-h-11 self-center border-0 bg-transparent text-sm font-bold text-navy underline">Change details</button>
+          className="min-h-11 self-center border-0 bg-transparent text-sm font-bold text-wine underline">Change details</button>
       </Page>
     );
   }

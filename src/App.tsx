@@ -24,7 +24,7 @@ export default function App() {
   const toast = <Toast message={message} onDone={clearToast} />;
 
   if (!store.ready) {
-    return <div className="grid h-dvh place-items-center font-hand text-5xl text-navy">TripUs</div>;
+    return <div className="grid h-dvh place-items-center font-hand text-5xl text-wine">TripUs</div>;
   }
   const trip = store.trip;
   if (!trip) return <><Setup store={store} toast={setMessage} onDone={toMain} />{toast}</>;
