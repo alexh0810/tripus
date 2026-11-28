@@ -8,7 +8,7 @@ export interface TripApi {
   trip: Trip | null;
   ready: boolean;
   storageWarning: boolean;
-  createTrip(input: NewTripInput): Promise<void>;
+  createTrip(input: NewTripInput): Promise<Trip>;
   updateTrip(patch: Partial<Omit<Trip, 'id' | 'places'>>): Promise<void>;
   addPlace(input: NewPlaceInput): Promise<Place>;
   updatePlace(id: string, patch: Partial<Omit<Place, 'id'>>): Promise<void>;
@@ -53,12 +53,14 @@ export function TripProvider({ children, now = Date.now }: { children: ReactNode
     return {
       async createTrip(input: NewTripInput) {
         await navigator.storage?.persist?.();
-        await commit({
+        const trip: Trip = {
           ...input,
           id: uid(),
           players: input.players.map((p, i) => ({ id: uid(), name: p.name, color: PLAYER_COLORS[i % PLAYER_COLORS.length] })),
           places: [],
-        });
+        };
+        await commit(trip);
+        return trip;
       },
       updateTrip: (patch: Partial<Omit<Trip, 'id' | 'places'>>) => commit({ ...need(), ...patch }),
       async addPlace(input: NewPlaceInput) {

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { TripProvider, useTrip } from './useTrip';
+import type { Trip } from '../model/types';
 
 const photos = new Map<string, Blob>();
 vi.mock('./db', () => {
@@ -21,14 +22,15 @@ let clock = 1000;
 const now = () => clock;
 const wrapper = ({ children }: { children: ReactNode }) => <TripProvider now={now}>{children}</TripProvider>;
 
+let setupResult: Trip | undefined;
 async function setup() {
   const hook = renderHook(() => useTrip(), { wrapper });
   await waitFor(() => expect(hook.result.current.ready).toBe(true));
-  await act(() => hook.result.current.createTrip({
+  await act(async () => { setupResult = await hook.result.current.createTrip({
     destination: 'Berlin', startDate: '2026-12-05', endDate: '2026-12-10',
     home: { address: 'Torstraße 1', lat: 52.53, lng: 13.4 },
     players: [{ name: 'Alex' }, { name: 'Sam' }],
-  }));
+  }); });
   return hook;
 }
 
@@ -39,9 +41,10 @@ beforeEach(async () => {
   await (await import('./db')).clearAll();
 });
 
-test('createTrip assigns ids and ring colours in order', async () => {
+test('createTrip assigns ids and ring colours in order, and returns the trip', async () => {
   const { result } = await setup();
   expect(result.current.trip?.players.map((p) => p.color)).toEqual(['#FF6B35', '#1A659E']);
+  expect(setupResult?.id).toBe(result.current.trip?.id);
   expect(result.current.trip?.places).toEqual([]);
 });
 
