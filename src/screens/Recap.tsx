@@ -47,7 +47,7 @@ export function Recap({ store, onBack, toast, onImported = () => window.location
       <div className="flex flex-col gap-1">
         <h1 className="m-0 font-display text-[32px] font-semibold">TripUs {trip.destination}</h1>
         <div className="text-[15px] text-muted">
-          {shortDate(trip.startDate)} – {shortDate(trip.endDate)} · {tripDayCount(trip)} days · {stops} stops
+          {shortDate(trip.startDate)} – {shortDate(trip.endDate)} · {tripDayCount(trip)} {tripDayCount(trip) === 1 ? 'day' : 'days'} · {stops} {stops === 1 ? 'stop' : 'stops'}
         </div>
       </div>
       <div className="flex flex-wrap gap-3.5">

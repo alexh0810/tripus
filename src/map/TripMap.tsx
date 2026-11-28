@@ -21,7 +21,7 @@ type Props = {
 
 // Room for the header on top and the half-open list sheet below, so pins and the token stay in view.
 const mainPadding = (): PaddingOptions =>
-  ({ top: 150, bottom: sheetHeight('half', window.innerHeight) + 48, left: 56, right: 56 });
+  ({ top: 150, bottom: sheetHeight('half', window.innerHeight) + 48, left: 80, right: 80 }); // sides fit a 4-face token
 const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
 
 export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding, className }: Props) {

@@ -34,6 +34,12 @@ test('titles the recap with the app and destination', () => {
   expect(html).toContain('<title>TripUs Berlin</title>');
 });
 
+test('says 1 stop, not 1 stops', () => {
+  const one = { ...trip, places: [trip.places[0]] };
+  expect(buildRecapHtml(one, images)).toContain('<p class="sub">1 stop</p>');
+  expect(buildRecapHtml(trip, images)).toContain('<p class="sub">2 stops</p>');
+});
+
 test('escapes user text', () => {
   const html = buildRecapHtml(trip, images);
   expect(html).toContain('Sunset &lt;script&gt;');

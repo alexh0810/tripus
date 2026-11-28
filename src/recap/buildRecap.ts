@@ -76,7 +76,7 @@ blockquote{margin:10px 0 0 38px;font-style:italic}
 .photos img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid #fff;box-shadow:0 2px 8px rgba(13,43,69,.2)}
 </style></head><body><main>
 <h1>TripUs ${esc(trip.destination)}</h1>
-<p class="sub">${reached.length} stops</p>
+<p class="sub">${reached.length} ${reached.length === 1 ? 'stop' : 'stops'}</p>
 <div class="players">${players}</div>
 <svg viewBox="0 0 600 360" role="img" aria-label="Trail map of the trip"><polyline points="${polyline}" fill="none" stroke="#FF6B35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 12"/>${dots}</svg>
 ${days || '<p>No stops yet.</p>'}

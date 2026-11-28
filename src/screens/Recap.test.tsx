@@ -41,6 +41,11 @@ describe('Recap', () => {
     expect(screen.queryByText('Museumsinsel')).toBeNull();
   });
 
+  it('uses singular words for one stop', () => {
+    setup(makeTrip({ endDate: '2026-12-05', places: [makePlace({ id: 'a', name: 'Brandenburger Tor', reachedAt: at('2026-12-05', '10:00') })] }));
+    expect(screen.getByText('5 Dec – 5 Dec · 1 day · 1 stop')).toBeInTheDocument();
+  });
+
   it('says so when nothing is reached yet', () => {
     setup(makeTrip());
     expect(screen.getByText('No stops yet. Tick a place on the map to start your trail.')).toBeInTheDocument();
