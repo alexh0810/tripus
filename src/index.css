@@ -1,1 +1,54 @@
+@import "@fontsource/gochi-hand/400.css";
+@import "@fontsource/fredoka/500.css";
+@import "@fontsource/fredoka/600.css";
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
 @import "tailwindcss";
+
+@theme {
+  --color-orange: #FF6B35;
+  --color-peach: #F7C59F;
+  --color-cream: #EFEFD0;
+  --color-navy: #004E89;
+  --color-blue: #1A659E;
+  --color-ink: #0D2B45;
+  --color-paper: #FAFAEE;
+  --color-muted: #4A5D70;
+  --color-line: #E6E1C4;
+  --color-park: #E3E6BE;
+  --color-water: #BFD7EA;
+  --color-eat: #E8541E;
+  --color-eat-ink: #A63A12;
+  --color-eat-tint: #FDE3D6;
+  --color-visit-tint: #DCE8F3;
+  --color-handle: #DDD8BC;
+  --color-check-off: #7D8896;
+  --color-dash: #B9B08A;
+
+  --shadow-card: 0 3px 0 #E6E1C4;
+  --shadow-pop-line: 0 4px 0 #E6E1C4;
+  --shadow-pop-orange: 0 4px 0 #C94A1C;
+  --shadow-pop-blue: 0 4px 0 #004E89;
+  --shadow-pop-peach: 0 3px 0 #E0A57A;
+  --shadow-sheet: 0 -6px 20px rgba(13, 43, 69, 0.12);
+  --shadow-photo: 0 3px 8px rgba(13, 43, 69, 0.2);
+  --shadow-toast: 0 6px 16px rgba(13, 43, 69, 0.3);
+
+  --font-hand: "Gochi Hand", cursive;
+  --font-display: "Fredoka", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: var(--color-navy); }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+}
