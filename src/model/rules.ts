@@ -56,3 +56,15 @@ export function placesForDay(trip: Trip, day: DayFilter) {
 
 export const defaultDayFilter = (trip: Trip, now = Date.now()): DayFilter =>
   tsToLocalDay(now) < isoToDay(trip.startDate) ? 'all' : currentDay(trip, now);
+
+// One section per trip day, places in the order added, visits and food mixed.
+export function itinerary(trip: Trip) {
+  const byAdded = (ps: Place[]) => [...ps].sort((a, b) => a.createdAt - b.createdAt);
+  return {
+    days: Array.from({ length: tripDayCount(trip) }, (_, i) => ({
+      day: i + 1,
+      places: byAdded(trip.places.filter((p) => dayOf(trip, p) === i + 1)),
+    })),
+    anyDay: byAdded(trip.places.filter((p) => dayOf(trip, p) == null)),
+  };
+}

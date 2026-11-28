@@ -25,3 +25,4 @@ export const ExternalIcon = icon(<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
 export const LocationIcon = icon(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>, 2);
 export const CheckIcon = icon(<path d="M5 12.5l4.5 4.5L19 7.5" />, 3);
 export const ShareIcon = icon(<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" />, 2.4);
+export const ListIcon = icon(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, 2.4);

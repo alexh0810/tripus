@@ -71,4 +71,19 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open recap' }));
     expect(screen.getByRole('button', { name: 'Share recap' })).toBeInTheDocument();
   });
+
+  it('opens the itinerary, and places and Add place return to it', () => {
+    vi.mocked(useTrip).mockReturnValue(fakeStore(trip));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open itinerary' }));
+    expect(screen.getByRole('heading', { name: 'Itinerary' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Brandenburger Tor/ }));
+    expect(screen.getByRole('heading', { name: 'Brandenburger Tor' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(screen.getByRole('heading', { name: 'Itinerary' })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: '+ Add place' })[1]);
+    expect(screen.getByLabelText('Day')).toHaveDisplayValue('Day 3 · Mon 7 Dec');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(screen.getByRole('heading', { name: 'Itinerary' })).toBeInTheDocument();
+  });
 });

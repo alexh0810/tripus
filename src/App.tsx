@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { defaultDayFilter } from './model/rules';
 import type { Category, DayFilter, Place } from './model/types';
 import { AddPlace } from './screens/AddPlace';
+import { Itinerary } from './screens/Itinerary';
 import { Main } from './screens/Main';
 import { PlaceCard } from './screens/PlaceCard';
 import { Recap } from './screens/Recap';
@@ -9,7 +10,10 @@ import { Setup } from './screens/Setup';
 import { useTrip } from './store/useTrip';
 import { Toast } from './ui/Toast';
 
-type Screen = { name: 'main' | 'setup' | 'add' | 'recap' } | { name: 'place'; id: string };
+type Screen =
+  | { name: 'main' | 'setup' | 'recap' | 'itinerary' }
+  | { name: 'add'; day?: number; fromItinerary?: boolean }
+  | { name: 'place'; id: string; fromItinerary?: boolean };
 
 export default function App() {
   const store = useTrip();
@@ -51,15 +55,22 @@ export default function App() {
   function placeAdded(place: Place) {
     setTab(place.category);
     if (place.plannedDay && day !== 'all') setDay(place.plannedDay);
-    setScreen({ name: 'main' });
+    setScreen({ name: screen.name === 'add' && screen.fromItinerary ? 'itinerary' : 'main' });
     setMessage(`${place.name} is on the map.`);
   }
+  const toItinerary = () => setScreen({ name: 'itinerary' });
 
   let overlay = null;
   if (screen.name === 'place') {
-    overlay = <PlaceCard key={screen.id} store={store} placeId={screen.id} onBack={toMain} onToggle={toggle} toast={setMessage} />;
+    overlay = <PlaceCard key={screen.id} store={store} placeId={screen.id} onBack={screen.fromItinerary ? toItinerary : toMain} onToggle={toggle} toast={setMessage} />;
   } else if (screen.name === 'add') {
-    overlay = <AddPlace store={store} defaultCategory={tab} defaultDay={day === 'all' ? undefined : day} onDone={placeAdded} onBack={toMain} toast={setMessage} />;
+    const back = screen.fromItinerary ? toItinerary : toMain;
+    const preset = screen.day ?? (day === 'all' ? undefined : day);
+    overlay = <AddPlace store={store} defaultCategory={tab} defaultDay={preset} onDone={placeAdded} onBack={back} toast={setMessage} />;
+  } else if (screen.name === 'itinerary') {
+    overlay = <Itinerary store={store} onBack={toMain} toast={setMessage}
+      onOpenPlace={id => setScreen({ name: 'place', id, fromItinerary: true })}
+      onAdd={d => setScreen({ name: 'add', day: d, fromItinerary: true })} />;
   } else if (screen.name === 'recap') {
     overlay = <Recap store={store} onBack={toMain} toast={setMessage} />;
   } else if (screen.name === 'setup') {
@@ -79,6 +90,7 @@ export default function App() {
         onToggle={toggle}
         onAdd={() => setScreen({ name: 'add' })}
         onRecap={() => setScreen({ name: 'recap' })}
+        onItinerary={toItinerary}
         onEditTrip={() => setScreen({ name: 'setup' })}
       />
       {overlay}

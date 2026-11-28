@@ -21,7 +21,7 @@ const trip = makeTrip({
 function setup(tab: Category = 'visit', day: DayFilter = 'all', t = trip) {
   const props = {
     store: fakeStore(t), tab, onTab: vi.fn(), day, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(),
-    onAdd: vi.fn(), onRecap: vi.fn(), onEditTrip: vi.fn(),
+    onAdd: vi.fn(), onRecap: vi.fn(), onItinerary: vi.fn(), onEditTrip: vi.fn(),
   };
   render(<Main {...props} />);
   return props;
@@ -83,12 +83,14 @@ describe('Main', () => {
     expect(props.onAdd).toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Open recap' }));
     expect(props.onRecap).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Open itinerary' }));
+    expect(props.onItinerary).toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Edit trip' }));
     expect(props.onEditTrip).toHaveBeenCalled();
   });
 
   it('shows the empty message on an empty tab', () => {
-    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), day: 'all' as const, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onEditTrip: vi.fn() };
+    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), day: 'all' as const, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onItinerary: vi.fn(), onEditTrip: vi.fn() };
     render(<Main {...props} />);
     expect(screen.getByText('Nothing here yet. Add your first place.')).toBeInTheDocument();
   });

@@ -1,4 +1,4 @@
-import { currentDay, defaultDayFilter, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
+import { currentDay, defaultDayFilter, itinerary, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
 import type { Place, Trip } from './types';
 
 const place = (over: Partial<Place>): Place => ({
@@ -97,4 +97,20 @@ test('defaultDayFilter: all before the trip, today during it', () => {
   expect(defaultDayFilter(trip(), local(2026, 11, 28))).toBe('all');
   expect(defaultDayFilter(trip(), local(2026, 12, 7))).toBe(3);
   expect(defaultDayFilter(trip(), local(2027, 1, 1))).toBe(6);
+});
+
+test('itinerary: every trip day in order with places in added order, then any-day places', () => {
+  const t = trip([
+    place({ id: 'eat2', category: 'eat', plannedDay: 2, createdAt: 5 }),
+    place({ id: 'any', createdAt: 2 }),
+    place({ id: 'v2', plannedDay: 2, createdAt: 1 }),
+    place({ id: 'done1', plannedDay: 4, createdAt: 3, reachedAt: new Date('2026-12-05T12:00').getTime() }),
+    place({ id: 'gone', plannedDay: 9, createdAt: 4 }),
+  ]);
+  const it = itinerary(t);
+  expect(it.days.map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(it.days[0].places.map((p) => p.id)).toEqual(['done1']);
+  expect(it.days[1].places.map((p) => p.id)).toEqual(['v2', 'eat2']);
+  expect(it.days[3].places).toEqual([]);
+  expect(it.anyDay.map((p) => p.id)).toEqual(['any', 'gone']);
 });

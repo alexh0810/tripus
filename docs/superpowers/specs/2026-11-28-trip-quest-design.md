@@ -33,7 +33,8 @@ Multi-device sync, accounts, per-player movement, time slots or reordering withi
    - Sheet drags between peek, half and full.
    - Link to Recap.
 3. **Place card** — name, note, address, "Open in Google Maps ↗", reached status with day ("Planned for" day picker while not reached), photo grid with "+📷" (multi-select from camera roll), and a memory note (up to 200 characters) once the place is reached. Ticking a place moves the token, stamps the day and opens this card.
-4. **Recap** — trail map, player faces, places grouped by day with their memory notes and photos. Buttons: "Create recap", "Export backup", "Import backup".
+4. **Itinerary** — opened from a list icon in the map header. One section per trip day ("Day 1 · Sat 5 Dec", "Today" tag during the trip), then "Any day". Each place shows its category icon, name, full note, address, and a day picker (reached places show "Reached"; they sit on the day they were reached). Visits and food mix in the order added. An empty day offers "+ Add place" with that day preset. Opening a place or adding one returns to the Itinerary.
+5. **Recap** — trail map, player faces, places grouped by day with their memory notes and photos. Buttons: "Create recap", "Export backup", "Import backup".
 
 Editing: a place's name, note, address and pin can be edited and the place deleted from its card. Players can be edited from a trip settings screen.
 
