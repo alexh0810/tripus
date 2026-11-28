@@ -1,0 +1,70 @@
+import { currentDay, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
+import type { Place, Trip } from './types';
+
+const place = (over: Partial<Place>): Place => ({
+  id: 'x', category: 'visit', name: 'Place', note: '', address: 'Addr', lat: 52.5, lng: 13.4,
+  createdAt: 0, memory: '', photoIds: [], ...over,
+});
+
+const trip = (places: Place[] = []): Trip => ({
+  id: 't', destination: 'Berlin', startDate: '2026-12-05', endDate: '2026-12-10',
+  home: { address: 'Torstraße 1', lat: 52.53, lng: 13.40 }, players: [], places,
+});
+
+const local = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m - 1, d, h, min).getTime();
+
+test('tripDayCount counts both ends', () => {
+  expect(tripDayCount(trip())).toBe(6);
+});
+
+test('dayNumber uses the local calendar date', () => {
+  expect(dayNumber(trip(), local(2026, 12, 5, 0, 1))).toBe(1);
+  expect(dayNumber(trip(), local(2026, 12, 6, 23, 59))).toBe(2);
+  expect(dayNumber(trip(), local(2026, 12, 7, 0, 0))).toBe(3);
+});
+
+test('dayNumber can fall outside the trip', () => {
+  expect(dayNumber(trip(), local(2026, 12, 4))).toBe(0);
+  expect(dayNumber(trip(), local(2026, 12, 12))).toBe(8);
+});
+
+test('currentDay clamps to the trip range', () => {
+  expect(currentDay(trip(), local(2026, 11, 28))).toBe(1);
+  expect(currentDay(trip(), local(2026, 12, 8))).toBe(4);
+  expect(currentDay(trip(), local(2027, 1, 1))).toBe(6);
+});
+
+test('token sits at Home until a place is reached, then at the latest one', () => {
+  expect(tokenPosition(trip())).toEqual({ lat: 52.53, lng: 13.40 });
+  const t = trip([
+    place({ id: 'a', lat: 1, lng: 1, reachedAt: 100 }),
+    place({ id: 'b', lat: 2, lng: 2, reachedAt: 300 }),
+    place({ id: 'c', lat: 3, lng: 3, reachedAt: 200 }),
+  ]);
+  expect(tokenPosition(t)).toEqual({ lat: 2, lng: 2 });
+});
+
+test('trail starts at Home and follows reached order', () => {
+  const t = trip([
+    place({ id: 'a', lat: 1, lng: 1, reachedAt: 200 }),
+    place({ id: 'b', lat: 2, lng: 2 }),
+    place({ id: 'c', lat: 3, lng: 3, reachedAt: 100 }),
+  ]);
+  expect(trailPoints(t)).toEqual([{ lat: 52.53, lng: 13.40 }, { lat: 3, lng: 3 }, { lat: 1, lng: 1 }]);
+  expect(reachedInOrder(t.places).map((p) => p.id)).toEqual(['c', 'a']);
+});
+
+test('list order: unreached by creation, then reached newest first', () => {
+  const sorted = sortPlaces([
+    place({ id: 'r1', createdAt: 1, reachedAt: 10 }),
+    place({ id: 'u2', createdAt: 5 }),
+    place({ id: 'r2', createdAt: 2, reachedAt: 20 }),
+    place({ id: 'u1', createdAt: 3 }),
+  ]);
+  expect(sorted.map((p) => p.id)).toEqual(['u1', 'u2', 'r2', 'r1']);
+});
+
+test('mapsUrl encodes name and address', () => {
+  expect(mapsUrl(place({ name: "Mustafa's Gemüse Kebap", address: 'Mehringdamm 32, 10961 Berlin' })))
+    .toBe('https://www.google.com/maps/search/?api=1&query=Mustafa\'s%20Gem%C3%BCse%20Kebap%2C%20Mehringdamm%2032%2C%2010961%20Berlin');
+});
