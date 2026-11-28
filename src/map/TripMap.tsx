@@ -63,7 +63,7 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
       m.addLayer({
         id: 'trail', type: 'line', source: 'trail',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.coral, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
+        paint: { 'line-color': C.crimson, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
       });
       fitAll(m, 0);
       setLoaded(true);

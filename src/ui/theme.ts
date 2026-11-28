@@ -1,16 +1,15 @@
 // MapLibre and inline pin styles need literal hex; keep in sync with @theme in index.css.
 // Player ring colours live in PLAYER_COLORS (src/model/types.ts).
 export const C = {
-  coral: '#F87575',
-  sky: '#B9E6FF',
-  cream: '#FBF6F5',
-  taupe: '#7E6C6C',
-  blue: '#5C95FF',
-  ink: '#2E2626',
-  park: '#FFE8E6',
-  water: '#CFEDFF',
-  eat: '#E05656',
-  pinIdle: '#9A8C8C',
-  ringIdle: '#E3D7D6',
+  crimson: '#92140C',
+  peach: '#FFCF99',
+  cream: '#FFF8F0',
+  navy: '#111D4A',
+  ink: '#1E1E24',
+  park: '#FFE9D1',
+  water: '#D3D8E6',
+  eat: '#92140C',
+  pinIdle: '#8E8E99',
+  ringIdle: '#E2D8CC',
   white: '#FFFFFF',
 } as const;

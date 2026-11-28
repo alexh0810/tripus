@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="512" height="512">
   <title>TripUs</title>
-  <rect width="160" height="160" fill="#F87575"/>
-  <rect x="50" y="38" width="30" height="16" rx="5" fill="#2E2626"/>
-  <rect x="100" y="42" width="16" height="10" rx="3" fill="#B9E6FF"/>
+  <rect width="160" height="160" fill="#92140C"/>
+  <rect x="50" y="38" width="30" height="16" rx="5" fill="#1E1E24"/>
+  <rect x="100" y="42" width="16" height="10" rx="3" fill="#FFCF99"/>
   <rect x="28" y="50" width="104" height="72" rx="18" fill="#FFF9F4"/>
-  <path d="M28 86h104v18a18 18 0 0 1-18 18H46a18 18 0 0 1-18-18z" fill="#7E6C6C"/>
-  <circle cx="80" cy="88" r="27" fill="#2E2626"/>
-  <circle cx="80" cy="88" r="20" fill="#5C95FF"/>
-  <circle cx="80" cy="88" r="11" fill="#2E2626"/>
+  <path d="M28 86h104v18a18 18 0 0 1-18 18H46a18 18 0 0 1-18-18z" fill="#111D4A"/>
+  <circle cx="80" cy="88" r="27" fill="#1E1E24"/>
+  <circle cx="80" cy="88" r="20" fill="#111D4A"/>
+  <circle cx="80" cy="88" r="11" fill="#1E1E24"/>
   <circle cx="73" cy="81" r="5" fill="#FFFFFF"/>
-  <circle cx="44" cy="66" r="3.5" fill="#2E2626"/>
-  <circle cx="116" cy="66" r="3.5" fill="#2E2626"/>
-  <ellipse cx="42" cy="76" rx="6" ry="3.5" fill="#B9E6FF"/>
-  <ellipse cx="118" cy="76" rx="6" ry="3.5" fill="#B9E6FF"/>
+  <circle cx="44" cy="66" r="3.5" fill="#1E1E24"/>
+  <circle cx="116" cy="66" r="3.5" fill="#1E1E24"/>
+  <ellipse cx="42" cy="76" rx="6" ry="3.5" fill="#FFCF99"/>
+  <ellipse cx="118" cy="76" rx="6" ry="3.5" fill="#FFCF99"/>
   <path d="M75 128l5 6 5-6" fill="none" stroke="#FFF9F4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

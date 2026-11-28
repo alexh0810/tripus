@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 type Variant = 'primary' | 'maps' | 'secondary';
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'h-14 bg-coral text-ink text-lg shadow-pop-coral',
-  maps: 'h-13 bg-taupe text-white text-[17px] shadow-pop-taupe',
+  primary: 'h-14 bg-crimson text-white text-lg shadow-pop-crimson',
+  maps: 'h-13 bg-navy text-white text-[17px] shadow-pop-navy',
   secondary: 'h-12 border-2 border-line bg-white text-ink text-base shadow-pop-line',
 };
 

@@ -39,12 +39,12 @@ Editing: a place's name, note, address and pin can be edited and the place delet
 
 ## Visual style — Cozy Storybook
 
-- Palette (coolors.co/7e6c6c-f87575-ffa9a3-b9e6ff-5c95ff): Coral `#F87575` (primary buttons with Ink text, shadow `#D95A5A`; trail), Sky `#B9E6FF` (active tab, day badge; shadow `#86C3E6`), Pink `#FFA9A3` (avatar fallback), Taupe `#7E6C6C` (title, links, district labels, Google Maps button with white text; shadow `#5E5050`), Blue `#5C95FF` (Visit pins). Blue is too light for white text (2.9:1), so the active day chip, reached checks and Visit chip text use deep Blue `#2A62CC`.
-- Derived: Ink `#2E2626` (body text), background white `#FFFFFF`, map land `#FBF6F5` (near-neutral; tinted surfaces shift the whole look), secondary text `#6B5E5E`, card shadow and borders `#EFE4E3`, map parks `#FFE8E6`, map water `#CFEDFF`, Eat pins `#E05656` (Coral is too light for icons on white), Eat chip text `#B83A3A` on `#FFE6E4`, Visit chip tint `#E8F0FF`. Player ring colours cycle Coral, Blue, Taupe, Pink.
+- Palette (coolors.co/1e1e24-92140c-fff8f0-ffcf99-111d4a): Crimson `#92140C` (primary buttons with white text, shadow `#5E0C07`; trail; Eat pins), Peach `#FFCF99` (active tab, day badge, avatar fallback; shadow `#E0A866`), Navy `#111D4A` (title, links, district labels, Google Maps button with white text, Visit pins, reached checks, active day chip; shadow `#070D24`), Ink `#1E1E24` (body text), Warm white `#FFF8F0` (map land).
+- Derived: background white `#FFFFFF`, secondary text `#5A5A66`, card shadow and borders `#EEE6DC`, map parks `#FFE9D1`, map water `#D3D8E6`, Eat chip `#92140C` on `#F8E0DE`, Visit chip Navy on `#E1E4EE`. Keep large surfaces neutral: yellow-tinted surfaces read green. Player ring colours cycle Crimson, Navy, Peach, Ink.
 - White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land `#FBF6F5`, roads white, water `#CFEDFF`, parks `#FFE8E6`; place pins are category icons, greyed out until reached; trail is a dotted Coral line through reached places in reached order, starting at Home.
+- Map: land `#FFF8F0`, roads white, water `#D3D8E6`, parks `#FFE9D1`; place pins are category icons, greyed out until reached; trail is a dotted Crimson line through reached places in reached order, starting at Home.
 - All text and icon colours must pass WCAG AA contrast.
 
 ## Architecture

@@ -71,7 +71,7 @@ export function Recap({ store, onBack, toast, onImported = () => window.location
           {d.places.map(p => (
             <div key={p.id} className="flex flex-col gap-2.5 rounded-2xl bg-white px-3.5 py-3 shadow-card">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-7 flex-none items-center justify-center rounded-full bg-sky font-display text-sm font-semibold">{p.stop}</span>
+                <span className="flex size-7 flex-none items-center justify-center rounded-full bg-peach font-display text-sm font-semibold">{p.stop}</span>
                 <span className="flex-1 font-bold">{p.name}</span>
                 <span className="text-[13px] text-muted">{p.photoIds.length} photos</span>
               </div>
@@ -100,5 +100,5 @@ export function Recap({ store, onBack, toast, onImported = () => window.location
 function Thumb({ photoId, alt }: { photoId: string; alt: string }) {
   const url = usePhotoUrl(photoId);
   if (!url) return null;
-  return <img src={url} alt={alt} className="size-16 rounded-lg border-[3px] border-white object-cover shadow-[0_2px_6px_rgba(46,38,38,0.2)]" />;
+  return <img src={url} alt={alt} className="size-16 rounded-lg border-[3px] border-white object-cover shadow-[0_2px_6px_rgba(30,30,36,0.2)]" />;
 }

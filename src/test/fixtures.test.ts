@@ -25,6 +25,6 @@ describe('test fixtures', () => {
       destination: 'Berlin', startDate: '2026-12-05', endDate: '2026-12-10',
       home: { address: 'Torstraße 1', lat: 52.53, lng: 13.4 }, players: [{ name: 'Alex' }, { name: 'Sam' }],
     });
-    expect(trip.players.map(p => [p.id, p.color])).toEqual([['p1', '#F87575'], ['p2', '#5C95FF']]);
+    expect(trip.players.map(p => [p.id, p.color])).toEqual([['p1', '#92140C'], ['p2', '#111D4A']]);
   });
 });
