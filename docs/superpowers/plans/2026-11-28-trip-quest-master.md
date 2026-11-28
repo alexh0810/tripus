@@ -58,11 +58,11 @@ The UI plan consumes these exact names. Changing one means updating both plans.
 
 - [ ] **Step 1: Generate the Vite React TypeScript app into the existing folder**
 
-Run from `/Users/alex/trip-quest`:
+Scaffold in a scratch folder so the existing `docs/` is never at risk, then copy it in (everything except `README.md`; append its `.gitignore` to ours):
 ```bash
-npm create vite@latest . -- --template react-ts
+npm create vite@latest vite-tmp -- --template react-ts --no-interactive
 ```
-When asked about the non-empty folder, choose "Ignore files and continue". Then:
+Then, in `/Users/alex/trip-quest`:
 ```bash
 npm install
 npm install idb-keyval maplibre-gl
@@ -83,9 +83,11 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    globals: true,
   },
 });
 ```
+In `tsconfig.app.json`, set `"types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]` so `test`, `expect` and `vi` type-check without imports.
 
 - [ ] **Step 3: Create `src/test/setup.ts`**
 
@@ -587,7 +589,7 @@ vi.mock('./db', () => {
   return {
     loadTrip: async () => saved,
     saveTrip: async (t: unknown) => { saved = t; },
-    putPhoto: async (b: Blob, id = `ph${photos.size + 1}`) => { photos.set(id, b); return id; },
+    putPhoto: async (b: Blob, id = `ph${photos.size + 1}-${Math.random()}`) => { photos.set(id, b); return id; },
     getPhoto: async (id: string) => photos.get(id),
     deletePhotos: async (ids: string[]) => { ids.forEach((i) => photos.delete(i)); },
     clearAll: async () => { saved = null; photos.clear(); },
@@ -597,7 +599,8 @@ vi.mock('../photos/resize', () => ({ resizeImage: async (f: Blob) => f, PHOTO_MA
 vi.mock('../platform/storage', () => ({ isStorageNearlyFull: async () => false }));
 
 let clock = 1000;
-const wrapper = ({ children }: { children: ReactNode }) => <TripProvider now={() => clock}>{children}</TripProvider>;
+const now = () => clock;
+const wrapper = ({ children }: { children: ReactNode }) => <TripProvider now={now}>{children}</TripProvider>;
 
 async function setup() {
   const hook = renderHook(() => useTrip(), { wrapper });
@@ -614,7 +617,6 @@ const newPlace = { category: 'eat' as const, name: 'Curry 36', note: '', address
 
 beforeEach(async () => {
   clock = 1000;
-  photos.clear();
   await (await import('./db')).clearAll();
 });
 
@@ -1428,6 +1430,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    globals: true,
   },
 });
 ```
