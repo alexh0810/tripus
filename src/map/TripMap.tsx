@@ -123,7 +123,7 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
   }, [pos.lat, pos.lng]);
 
   return (
-    <div ref={box} className={className}>
+    <div ref={box} className={`isolate ${className ?? ''}`}>
       {createPortal(<HomePin />, homeEl)}
       {createPortal(<GroupToken players={trip.players} />, tokenEl)}
       {trip.places.map(p =>
