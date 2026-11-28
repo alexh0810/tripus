@@ -30,19 +30,20 @@ Multi-device sync, accounts, per-player movement, day-by-day planning, place sea
    - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address).
    - Sheet drags between peek, half and full.
    - Link to Recap.
-3. **Place card** — name, note, address, "Open in Google Maps ↗", reached status with day, photo grid with "+📷" (multi-select from camera roll). Ticking a place moves the token, stamps the day and opens this card.
-4. **Recap** — trail map, player faces, places grouped by day with photos. Buttons: "Create recap", "Export backup", "Import backup".
+3. **Place card** — name, note, address, "Open in Google Maps ↗", reached status with day, photo grid with "+📷" (multi-select from camera roll), and a memory note (up to 200 characters) once the place is reached. Ticking a place moves the token, stamps the day and opens this card.
+4. **Recap** — trail map, player faces, places grouped by day with their memory notes and photos. Buttons: "Create recap", "Export backup", "Import backup".
 
 Editing: a place's name, note, address and pin can be edited and the place deleted from its card. Players can be edited from a trip settings screen.
 
 ## Visual style — Cozy Storybook
 
-- Palette (coolors.co/0e7c7b-17bebb-d4f4dd-d62246-4b1d3f): Plum `#4B1D3F` (text, dark fills), Crimson `#D62246` (primary buttons, shadow `#9E1834`), Bright teal `#17BEBB` (active tab and day chip, plum text, shadow `#0F8C8A`), Deep teal `#0E7C7B` (reached checks, Google Maps button, links), Mint `#D4F4DD` (map land, avatar fallback).
-- Derived: background `#F5FBF7`, secondary text `#6E5468`, card shadow and borders `#CFE6D9`, map parks `#A6E3BC`, map water `#9FE3E1`. Player ring colours cycle Crimson, Deep teal, Plum, Bright teal.
+- Palette (coolors.co/ff6b35-f7c59f-efefd0-004e89-1a659e): Orange `#FF6B35` (primary buttons with Ink text, shadow `#C94A1C`; trail), Peach `#F7C59F` (active tab, day chip, avatar fallback; shadow `#E0A57A`), Cream `#EFEFD0` (map land), Navy `#004E89` (title, chips, link text), Blue `#1A659E` (Google Maps button, reached checks, Visit pins; shadow `#004E89`).
+- Derived: Ink `#0D2B45` (body text), background `#FAFAEE`, secondary text `#4A5D70`, card shadow and borders `#E6E1C4`, map parks `#E3E6BE`, map water `#BFD7EA`, Eat pin icon `#E8541E` (Orange is too light for icons on white). Player ring colours cycle Orange, Blue, Navy, Peach.
+- White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land Mint, roads white, water `#9FE3E1`, parks `#A6E3BC`; place pins are category emoji, greyed out until reached; trail is a dotted Crimson line through reached places in reached order, starting at Home.
-- White text on Crimson and Deep teal must pass WCAG AA contrast.
+- Map: land Cream, roads white, water `#BFD7EA`, parks `#E3E6BE`; place pins are category emoji, greyed out until reached; trail is a dotted Orange line through reached places in reached order, starting at Home.
+- All text and icon colours must pass WCAG AA contrast.
 
 ## Architecture
 
@@ -58,7 +59,7 @@ Trip    { id, destination, startDate, endDate,
           home: { address, lat, lng },
           players: [ { id, name, color, avatarPhotoId } ],
           places:  [ { id, category: 'visit'|'eat', name, note, address, lat, lng,
-                       createdAt, reachedAt?, photoIds: [] } ] }
+                       createdAt, reachedAt?, memory, photoIds: [] } ] }
 Photo   { id, blob, addedAt }
 ```
 
