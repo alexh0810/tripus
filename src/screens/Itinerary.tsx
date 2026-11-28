@@ -58,31 +58,29 @@ function Stop({ trip, place, onOpen, onMove }: StopProps) {
   const visit = place.category === 'visit';
   const Icon = visit ? VisitIcon : EatIcon;
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-white px-3 py-2.5 shadow-card">
+    <div className="relative rounded-2xl bg-white px-3 py-2.5 shadow-card">
       <button type="button" onClick={() => onOpen(place.id)}
         className="flex w-full items-start gap-2.5 border-0 bg-transparent p-0 text-left text-ink">
         <span className={`flex size-9 flex-none items-center justify-center rounded-full ${visit ? 'bg-visit-tint text-navy' : 'bg-eat-tint text-eat'}`}>
           <Icon width={18} height={18} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2 font-bold">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
+          <span className="flex min-h-7 items-center gap-1.5 pr-24 font-bold">
             {place.name}
-            {reached && <span className="ml-auto flex size-5 flex-none items-center justify-center rounded-md bg-navy text-white"><CheckIcon width={13} height={13} /></span>}
+            {reached && <span className="flex size-5 flex-none items-center justify-center rounded-md bg-navy text-white"><CheckIcon width={13} height={13} /></span>}
           </span>
           {place.note && <span className="text-sm leading-snug">{place.note}</span>}
           {place.address && <span className="flex items-center gap-1 text-[13px] text-muted"><LocationIcon width={14} height={14} className="flex-none" />{place.address}</span>}
         </span>
       </button>
-      <div className="flex justify-end">
-        {reached ? <span className="text-[13px] font-bold text-navy">Reached</span> : (
-          <select aria-label={`Day for ${place.name}`} value={plannedDayOf(trip, place) ?? ''}
-            onChange={e => onMove(place.id, e.target.value ? Number(e.target.value) : undefined)}
-            className="h-9 rounded-full border-2 border-line bg-white px-3 text-[13px] font-bold text-ink">
-            <option value="">Any day</option>
-            {Array.from({ length: tripDayCount(trip) }, (_, i) => <option key={i} value={i + 1}>Day {i + 1}</option>)}
-          </select>
-        )}
-      </div>
+      {reached ? <span className="absolute top-2.5 right-3 flex h-9 items-center text-[13px] font-bold text-navy">Reached</span> : (
+        <select aria-label={`Day for ${place.name}`} value={plannedDayOf(trip, place) ?? ''}
+          onChange={e => onMove(place.id, e.target.value ? Number(e.target.value) : undefined)}
+          className="absolute top-2.5 right-3 h-9 rounded-full border-2 border-line bg-white px-3 text-[13px] font-bold text-ink">
+          <option value="">Any day</option>
+          {Array.from({ length: tripDayCount(trip) }, (_, i) => <option key={i} value={i + 1}>Day {i + 1}</option>)}
+        </select>
+      )}
     </div>
   );
 }
