@@ -98,3 +98,7 @@ test('trailKm sums great-circle distances', () => {
   expect(trailKm([{ lat: 52, lng: 13 }, { lat: 53, lng: 13 }])).toBeCloseTo(111.2, 0);
   expect(trailKm([{ lat: 52, lng: 13 }])).toBe(0);
 });
+
+test('polaroid tape sits centred on the photo', () => {
+  expect(html()).toContain('transform:translateX(-50%)');
+});

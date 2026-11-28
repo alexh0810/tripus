@@ -10,7 +10,7 @@ const VARIANT: Record<Variant, string> = {
 
 const BASE =
   'inline-flex w-full flex-none items-center justify-center gap-2 rounded-full px-5 font-display font-semibold no-underline ' +
-  'transition-transform active:tranblue-y-1 active:shadow-none disabled:opacity-60 disabled:active:tranblue-y-0';
+  'transition-transform active:translate-y-1 active:shadow-none disabled:opacity-60 disabled:active:translate-y-0';
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; href?: string; children: ReactNode };
 

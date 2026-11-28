@@ -11,6 +11,11 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it('sinks on press', () => {
+    render(<Button>Go</Button>);
+    expect(screen.getByRole('button', { name: 'Go' })).toHaveClass('active:translate-y-1', 'active:shadow-none');
+  });
+
   it('renders a new-tab link when given href', () => {
     render(<Button variant="maps" href="https://example.com/x">Open in Google Maps</Button>);
     const link = screen.getByRole('link', { name: 'Open in Google Maps' });

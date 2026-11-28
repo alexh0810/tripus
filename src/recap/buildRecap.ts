@@ -139,7 +139,7 @@ h1,h2,h3{margin:0;font-weight:600;font-family:Fredoka,system-ui,sans-serif}
 .polaroid{position:relative;background:#fff;padding:5px 5px 18px;box-shadow:0 3px 8px rgba(46,38,38,.2)}
 .polaroid:nth-child(odd){transform:rotate(-3deg)}.polaroid:nth-child(even){transform:rotate(3deg)}
 .polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.polaroid::before{content:"";position:absolute;top:-7px;left:50%;width:42%;height:13px;transform:tranblueX(-50%) rotate(-4deg);background:rgba(247,197,159,.85)}
+.polaroid::before{content:"";position:absolute;top:-7px;left:50%;width:42%;height:13px;transform:translateX(-50%) rotate(-4deg);background:rgba(247,197,159,.85)}
 footer{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;border-top:2px dashed var(--line);padding-top:18px}
 footer svg{width:24px;height:24px;border-radius:6px}`;
 
