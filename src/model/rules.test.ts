@@ -1,4 +1,4 @@
-import { currentDay, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
+import { currentDay, defaultDayFilter, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
 import type { Place, Trip } from './types';
 
 const place = (over: Partial<Place>): Place => ({
@@ -67,4 +67,34 @@ test('list order: unreached by creation, then reached newest first', () => {
 test('mapsUrl encodes name and address', () => {
   expect(mapsUrl(place({ name: "Mustafa's Gemüse Kebap", address: 'Mehringdamm 32, 10961 Berlin' })))
     .toBe('https://www.google.com/maps/search/?api=1&query=Mustafa\'s%20Gem%C3%BCse%20Kebap%2C%20Mehringdamm%2032%2C%2010961%20Berlin');
+});
+
+test('plannedDayOf ignores days outside the trip', () => {
+  expect(plannedDayOf(trip(), place({ plannedDay: 2 }))).toBe(2);
+  expect(plannedDayOf(trip(), place({ plannedDay: 9 }))).toBeUndefined();
+  expect(plannedDayOf(trip(), place({}))).toBeUndefined();
+});
+
+test('placesForDay: that day first, then any-day places, other days hidden', () => {
+  const t = trip([
+    place({ id: 'd2', plannedDay: 2, createdAt: 1 }),
+    place({ id: 'any', createdAt: 2 }),
+    place({ id: 'd3', plannedDay: 3, createdAt: 3 }),
+    place({ id: 'd2done', plannedDay: 3, createdAt: 4, reachedAt: new Date('2026-12-06T12:00').getTime() }),
+    place({ id: 'gone', plannedDay: 9, createdAt: 5 }),
+    place({ id: 'd1done', createdAt: 6, reachedAt: new Date('2026-12-05T12:00').getTime() }),
+  ]);
+  // A reached place belongs to the day it was reached, whatever was planned.
+  const d2 = placesForDay(t, 2);
+  expect(d2.planned.map((p) => p.id)).toEqual(['d2', 'd2done']);
+  expect(d2.anyDay.map((p) => p.id)).toEqual(['any', 'gone']);
+  const all = placesForDay(t, 'all');
+  expect(all.planned.map((p) => p.id)).toEqual(['d2', 'any', 'd3', 'gone', 'd2done', 'd1done']);
+  expect(all.anyDay).toEqual([]);
+});
+
+test('defaultDayFilter: all before the trip, today during it', () => {
+  expect(defaultDayFilter(trip(), local(2026, 11, 28))).toBe('all');
+  expect(defaultDayFilter(trip(), local(2026, 12, 7))).toBe(3);
+  expect(defaultDayFilter(trip(), local(2027, 1, 1))).toBe(6);
 });

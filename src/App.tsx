@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Category, Place } from './model/types';
+import { defaultDayFilter } from './model/rules';
+import type { Category, DayFilter, Place } from './model/types';
 import { AddPlace } from './screens/AddPlace';
 import { Main } from './screens/Main';
 import { PlaceCard } from './screens/PlaceCard';
@@ -14,6 +15,7 @@ export default function App() {
   const store = useTrip();
   const [screen, setScreen] = useState<Screen>({ name: 'main' });
   const [tab, setTab] = useState<Category>('visit');
+  const [dayChoice, setDay] = useState<DayFilter | null>(null);
   const [message, setMessage] = useState('');
   const openTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(openTimer.current), []);
@@ -26,6 +28,7 @@ export default function App() {
   }
   const trip = store.trip;
   if (!trip) return <><Setup store={store} toast={setMessage} onDone={toMain} />{toast}</>;
+  const day = dayChoice ?? defaultDayFilter(trip);
 
   async function toggle(id: string) {
     const before = trip!.places.find(p => p.id === id);
@@ -47,6 +50,7 @@ export default function App() {
 
   function placeAdded(place: Place) {
     setTab(place.category);
+    if (place.plannedDay && day !== 'all') setDay(place.plannedDay);
     setScreen({ name: 'main' });
     setMessage(`${place.name} is on the map.`);
   }
@@ -55,7 +59,7 @@ export default function App() {
   if (screen.name === 'place') {
     overlay = <PlaceCard key={screen.id} store={store} placeId={screen.id} onBack={toMain} onToggle={toggle} toast={setMessage} />;
   } else if (screen.name === 'add') {
-    overlay = <AddPlace store={store} defaultCategory={tab} onDone={placeAdded} onBack={toMain} toast={setMessage} />;
+    overlay = <AddPlace store={store} defaultCategory={tab} defaultDay={day === 'all' ? undefined : day} onDone={placeAdded} onBack={toMain} toast={setMessage} />;
   } else if (screen.name === 'recap') {
     overlay = <Recap store={store} onBack={toMain} toast={setMessage} />;
   } else if (screen.name === 'setup') {
@@ -69,6 +73,8 @@ export default function App() {
         hidden={overlay != null}
         tab={tab}
         onTab={setTab}
+        day={day}
+        onDay={setDay}
         onOpenPlace={id => setScreen({ name: 'place', id })}
         onToggle={toggle}
         onAdd={() => setScreen({ name: 'add' })}

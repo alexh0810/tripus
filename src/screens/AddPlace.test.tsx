@@ -17,9 +17,9 @@ vi.mock('../map/PinPicker', async () => {
 
 beforeEach(() => vi.mocked(geocode).mockReset());
 
-function setup() {
+function setup(defaultDay?: number) {
   const store = fakeStore(makeTrip());
-  const props = { store, defaultCategory: 'visit' as const, onDone: vi.fn(), onBack: vi.fn(), toast: vi.fn() };
+  const props = { store, defaultCategory: 'visit' as const, defaultDay, onDone: vi.fn(), onBack: vi.fn(), toast: vi.fn() };
   render(<AddPlace {...props} />);
   return props;
 }
@@ -75,5 +75,22 @@ describe('AddPlace', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add to map' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Change details' }));
     expect(screen.getByLabelText('Name')).toHaveValue('Museumsinsel');
+  });
+
+  it('saves the planned day, starting from the chosen day', async () => {
+    vi.mocked(geocode).mockResolvedValue({ lat: 52.5, lng: 13.4 });
+    const props = setup(2);
+    const day = screen.getByLabelText('Day');
+    expect(day).toHaveDisplayValue('Day 2 · Sun 6 Dec');
+    await userEvent.selectOptions(day, 'Day 3 · Mon 7 Dec');
+    await userEvent.type(screen.getByLabelText('Name'), 'Museumsinsel');
+    await userEvent.click(screen.getByRole('button', { name: 'Add to map' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Save place' }));
+    await waitFor(() => expect(props.store.addPlace).toHaveBeenCalledWith(expect.objectContaining({ plannedDay: 3 })));
+  });
+
+  it('defaults to any day', () => {
+    setup();
+    expect(screen.getByLabelText('Day')).toHaveDisplayValue('Any day');
   });
 });

@@ -20,6 +20,7 @@ export interface Place extends LatLng {
   address: string;
   createdAt: number;
   reachedAt?: number;
+  plannedDay?: number; // 1-based trip day; unset = any day
   memory: string;
   photoIds: string[];
 }
@@ -47,7 +48,10 @@ export interface NewPlaceInput extends LatLng {
   name: string;
   note: string;
   address: string;
+  plannedDay?: number;
 }
 
 export const PLAYER_COLORS = ['#FF6B35', '#1A659E', '#004E89', '#F7C59F'];
 export const MEMORY_MAX = 200;
+
+export type DayFilter = number | 'all';

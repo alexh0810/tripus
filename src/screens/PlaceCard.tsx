@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { dayNumber, mapsUrl } from '../model/rules';
+import { dayNumber, mapsUrl, plannedDayOf } from '../model/rules';
 import { MEMORY_MAX } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
 import { CameraIcon, CheckIcon, ChevronLeftIcon, ExternalIcon, LocationIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
 import { Polaroid } from '../ui/Polaroid';
 import { dateOfDay } from './dates';
+import { DaySelect } from './DaySelect';
 import type { Store, Toast } from './types';
 
 type Props = { store: Store; placeId: string; onBack: () => void; onToggle: (id: string) => void; toast: Toast };
@@ -72,6 +73,8 @@ export function PlaceCard({ store, placeId, onBack, onToggle, toast }: Props) {
           </>
         ) : (
           <>
+            <DaySelect trip={trip} label="Planned for" value={plannedDayOf(trip, place)}
+              onChange={d => store.updatePlace(place.id, { plannedDay: d }).catch(() => toast("Couldn't save that. Try again."))} />
             <div className="text-[15px] text-muted">Not reached yet. Tap when the group gets here.</div>
             <Button className="h-13 text-[17px]" onClick={() => onToggle(place.id)}>We're here!</Button>
           </>

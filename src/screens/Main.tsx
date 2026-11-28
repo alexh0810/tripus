@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { TripMap } from '../map/TripMap';
-import { currentDay, dayNumber, sortPlaces, tripDayCount } from '../model/rules';
-import type { Category, Place, Trip } from '../model/types';
+import { currentDay, dayNumber, placesForDay, plannedDayOf, tripDayCount } from '../model/rules';
+import type { Category, DayFilter, Place, Trip } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
 import { BookIcon, CheckIcon, ChevronRightIcon, EatIcon, SlidersIcon, VisitIcon } from '../ui/icons';
 import { InstallHint } from '../ui/InstallHint';
@@ -13,6 +13,8 @@ type Props = {
   hidden?: boolean;
   tab: Category;
   onTab: (c: Category) => void;
+  day: DayFilter;
+  onDay: (d: DayFilter) => void;
   onOpenPlace: (id: string) => void;
   onToggle: (id: string) => void;
   onAdd: () => void;
@@ -20,9 +22,12 @@ type Props = {
   onEditTrip: () => void;
 };
 
-export function Main({ store, hidden, tab, onTab, onOpenPlace, onToggle, onAdd, onRecap, onEditTrip }: Props) {
+export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onToggle, onAdd, onRecap, onEditTrip }: Props) {
   const trip = store.trip!;
-  const list = sortPlaces(trip.places.filter(p => p.category === tab));
+  const { planned, anyDay } = placesForDay({ ...trip, places: trip.places.filter(p => p.category === tab) }, day);
+  const today = currentDay(trip);
+  const days: DayFilter[] = ['all', ...Array.from({ length: tripDayCount(trip) }, (_, i) => i + 1)];
+  const row = (p: Place) => <PlaceRow key={p.id} trip={trip} place={p} showPlan={day === 'all'} onToggle={onToggle} onOpen={onOpenPlace} />;
   const count = (c: Category) => trip.places.filter(p => p.category === c).length;
 
   const tabs = (
@@ -31,28 +36,47 @@ export function Main({ store, hidden, tab, onTab, onOpenPlace, onToggle, onAdd, 
       <TabButton active={tab === 'eat'} onClick={() => onTab('eat')}><EatIcon width={18} height={18} />Eat &amp; Drink ({count('eat')})</TabButton>
     </div>
   );
+  const header = (
+    <>
+      {tabs}
+      <div className="flex gap-1.5 overflow-x-auto px-5 pt-2 pb-1 [scrollbar-width:none]">
+        {days.map(d => (
+          <button key={d} type="button" aria-pressed={day === d} onClick={() => onDay(d)}
+            className={`h-8 flex-none rounded-full px-3 text-sm font-bold ${day === d ? 'bg-ink text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_#E6E1C4]'}`}>
+            {d === 'all' ? 'All' : `Day ${d}`}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+  const empty = planned.length + anyDay.length === 0;
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-cream" style={{ visibility: hidden ? 'hidden' : undefined }}>
-      <TripMap trip={trip} onOpenPlace={onOpenPlace} className="absolute inset-0" />
+      <TripMap trip={trip} focusDay={day} onOpenPlace={onOpenPlace} className="absolute inset-0" />
       <header className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex items-start justify-between gap-2">
         <div className="flex flex-col items-start gap-2">
           <h1 className="m-0 rounded-full bg-white px-4 py-2 font-display text-xl font-semibold shadow-card">TripUs {trip.destination}</h1>
-          <p className="m-0 rounded-full bg-peach px-4 py-2 font-display text-[15px] font-semibold shadow-pop-peach">
-            Day {currentDay(trip)} of {tripDayCount(trip)}
-          </p>
+          <button type="button" onClick={() => onDay(today)}
+            className="m-0 rounded-full border-0 bg-peach px-4 py-2 font-display text-[15px] font-semibold text-ink shadow-pop-peach">
+            Day {today} of {tripDayCount(trip)}
+          </button>
         </div>
         <div className="flex gap-2">
           <IconButton label="Edit trip" onClick={onEditTrip}><SlidersIcon /></IconButton>
           <IconButton label="Open recap" onClick={onRecap}><BookIcon /></IconButton>
         </div>
       </header>
-      <Sheet header={tabs}>
+      <Sheet header={header}>
         <InstallHint />
-        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-          {list.map(p => <PlaceRow key={p.id} trip={trip} place={p} onToggle={onToggle} onOpen={onOpenPlace} />)}
-        </ul>
-        {list.length === 0 && <p className="my-3 text-center text-muted">Nothing here yet. Add your first place.</p>}
+        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{planned.map(row)}</ul>
+        {anyDay.length > 0 && <>
+          <h2 className="m-0 mt-1 text-[13px] font-bold tracking-wide text-muted uppercase">Any day</h2>
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{anyDay.map(row)}</ul>
+        </>}
+        {empty && <p className="my-3 text-center text-muted">
+          {day === 'all' ? 'Nothing here yet. Add your first place.' : `Nothing planned for Day ${day} yet.`}
+        </p>}
         <Button variant="secondary" onClick={onAdd} className="mt-1.5">+ Add place</Button>
       </Sheet>
     </div>
@@ -68,10 +92,12 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
   );
 }
 
-function PlaceRow({ trip, place, onToggle, onOpen }: { trip: Trip; place: Place; onToggle: (id: string) => void; onOpen: (id: string) => void }) {
+function PlaceRow({ trip, place, showPlan, onToggle, onOpen }: { trip: Trip; place: Place; showPlan: boolean; onToggle: (id: string) => void; onOpen: (id: string) => void }) {
   const reached = place.reachedAt != null;
   const n = place.photoIds.length;
-  const sub = reached ? `Day ${dayNumber(trip, place.reachedAt!)} · ${n} ${n === 1 ? 'photo' : 'photos'}` : place.address;
+  const plan = showPlan ? plannedDayOf(trip, place) : undefined;
+  const sub = reached ? `Day ${dayNumber(trip, place.reachedAt!)} · ${n} ${n === 1 ? 'photo' : 'photos'}`
+    : [plan && `Day ${plan}`, place.address].filter(Boolean).join(' · ');
   return (
     <li className="flex items-center gap-0.5 rounded-2xl bg-white py-1 pr-2.5 pl-1 shadow-card">
       <button type="button" aria-label={`${reached ? 'Mark as not visited' : 'Mark as reached'}: ${place.name}`}

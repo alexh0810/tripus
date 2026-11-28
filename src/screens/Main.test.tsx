@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Category } from '../model/types';
+import type { Category, DayFilter } from '../model/types';
 import { fakeStore } from '../test/fakeStore';
 import { at, makePlace, makeTrip } from '../test/fixtures';
 import { Main } from './Main';
@@ -18,9 +18,9 @@ const trip = makeTrip({
   ],
 });
 
-function setup(tab: Category = 'visit') {
+function setup(tab: Category = 'visit', day: DayFilter = 'all', t = trip) {
   const props = {
-    store: fakeStore(trip), tab, onTab: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(),
+    store: fakeStore(t), tab, onTab: vi.fn(), day, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(),
     onAdd: vi.fn(), onRecap: vi.fn(), onEditTrip: vi.fn(),
   };
   render(<Main {...props} />);
@@ -88,8 +88,56 @@ describe('Main', () => {
   });
 
   it('shows the empty message on an empty tab', () => {
-    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onEditTrip: vi.fn() };
+    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), day: 'all' as const, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onEditTrip: vi.fn() };
     render(<Main {...props} />);
     expect(screen.getByText('Nothing here yet. Add your first place.')).toBeInTheDocument();
+  });
+
+  describe('days', () => {
+    const planned = makeTrip({
+      places: [
+        makePlace({ id: 'p1', name: 'Tempelhof', createdAt: 1, plannedDay: 3 }),
+        makePlace({ id: 'p2', name: 'Museumsinsel', createdAt: 2 }),
+        makePlace({ id: 'p3', name: 'Reichstag', createdAt: 3, plannedDay: 4 }),
+      ],
+    });
+
+    it('picks a day from the chips', async () => {
+      const props = setup('visit', 'all', planned);
+      expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+      await userEvent.click(screen.getByRole('button', { name: 'Day 3' }));
+      expect(props.onDay).toHaveBeenCalledWith(3);
+    });
+
+    it('jumps to today from the header', async () => {
+      const props = setup('visit', 4, planned);
+      await userEvent.click(screen.getByRole('button', { name: 'Day 2 of 6' }));
+      expect(props.onDay).toHaveBeenCalledWith(2);
+    });
+
+    it('shows the day, then any-day places, and hides other days', () => {
+      setup('visit', 3, planned);
+      expect(screen.getByRole('button', { name: 'Day 3' })).toHaveAttribute('aria-pressed', 'true');
+      const names = screen.getAllByRole('button', { name: /^(Tempelhof|Museumsinsel|Reichstag)/ }).map(b => b.textContent);
+      expect(names[0]).toMatch(/^Tempelhof/);
+      expect(names[1]).toMatch(/^Museumsinsel/);
+      expect(names).toHaveLength(2);
+      expect(screen.getByText('Any day')).toBeInTheDocument();
+    });
+
+    it('says when a day has nothing planned', () => {
+      setup('visit', 5, makeTrip({ places: [makePlace({ id: 'x', name: 'Tor', plannedDay: 1 })] }));
+      expect(screen.getByText('Nothing planned for Day 5 yet.')).toBeInTheDocument();
+    });
+
+    it('shows the planned day in the All list', () => {
+      setup('visit', 'all', planned);
+      expect(screen.getByText('Day 3 · Pariser Platz, 10117 Berlin')).toBeInTheDocument();
+    });
+
+    it('drops the separator when there is no address', () => {
+      setup('visit', 'all', makeTrip({ places: [makePlace({ id: 'x', name: 'Tor', address: '', plannedDay: 2 })] }));
+      expect(screen.getByText('Day 2', { selector: 'span' })).toBeInTheDocument();
+    });
   });
 });

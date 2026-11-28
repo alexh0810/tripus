@@ -5,21 +5,23 @@ import type { Category, LatLng, Place } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
 import { ChevronLeftIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
+import { DaySelect } from './DaySelect';
 import type { Store, Toast } from './types';
 
-type Props = { store: Store; defaultCategory: Category; onDone: (place: Place) => void; onBack: () => void; toast: Toast };
+type Props = { store: Store; defaultCategory: Category; defaultDay?: number; onDone: (place: Place) => void; onBack: () => void; toast: Toast };
 
 const INPUT = 'rounded-[14px] border-2 border-line bg-white px-3.5 text-base font-normal text-ink';
 const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 const ON = 'bg-ink text-white';
 const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#E6E1C4]';
 
-export function AddPlace({ store, defaultCategory, onDone, onBack, toast }: Props) {
+export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, toast }: Props) {
   const trip = store.trip!;
   const [category, setCategory] = useState<Category>(defaultCategory);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [address, setAddress] = useState('');
+  const [plannedDay, setPlannedDay] = useState(defaultDay);
   const [pin, setPin] = useState<LatLng | null>(null);
   const [missed, setMissed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ export function AddPlace({ store, defaultCategory, onDone, onBack, toast }: Prop
     if (!pin) return;
     setBusy(true);
     try {
-      const place = await store.addPlace({ category, name: name.trim(), note: note.trim(), address: address.trim(), lat: pin.lat, lng: pin.lng });
+      const place = await store.addPlace({ category, name: name.trim(), note: note.trim(), address: address.trim(), lat: pin.lat, lng: pin.lng, plannedDay });
       onDone(place);
     } catch {
       toast("Couldn't save that. Try again.");
@@ -90,6 +92,7 @@ export function AddPlace({ store, defaultCategory, onDone, onBack, toast }: Prop
       <label className={LABEL}>Address
         <input className={`${INPUT} h-12`} value={address} placeholder="Street, postcode, city" onChange={e => setAddress(e.target.value)} />
       </label>
+      <DaySelect trip={trip} label="Day" value={plannedDay} onChange={setPlannedDay} />
       <p className="m-0 text-sm text-muted">We'll pin it on the map from the address. If it lands in the wrong spot, you can drag the pin.</p>
       <Button onClick={lookUp} disabled={busy}>Add to map</Button>
     </Page>

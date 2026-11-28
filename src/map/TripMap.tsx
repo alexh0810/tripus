@@ -2,8 +2,8 @@ import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, PaddingOptions } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { tokenPosition, trailPoints } from '../model/rules';
-import type { LatLng, Trip } from '../model/types';
+import { placesForDay, tokenPosition, trailPoints } from '../model/rules';
+import type { DayFilter, LatLng, Trip } from '../model/types';
 import { GroupToken } from '../ui/GroupToken';
 import { sheetHeight } from '../ui/Sheet';
 import { C } from '../ui/theme';
@@ -13,6 +13,7 @@ import { STYLE } from './style';
 
 type Props = {
   trip: Trip;
+  focusDay?: DayFilter;
   onOpenPlace?: (id: string) => void;
   interactive?: boolean;
   fitPadding?: number | PaddingOptions;
@@ -24,10 +25,13 @@ const mainPadding = (): PaddingOptions =>
   ({ top: 150, bottom: sheetHeight('half', window.innerHeight) + 48, left: 80, right: 80 }); // sides fit a 4-face token
 const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
 
-export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding, className }: Props) {
+export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = true, fitPadding, className }: Props) {
   const padding = () => fitPadding ?? mainPadding();
+  const { planned, anyDay } = placesForDay(trip, focusDay);
+  const shown = new Set([...planned, ...anyDay].map(p => p.id));
   const fitAll = (m: maplibregl.Map, duration: number) => {
-    const pts = [trip.home, ...trip.places];
+    // A chosen day frames its own stops; with none planned, everything still shown.
+    const pts = [trip.home, ...(focusDay !== 'all' && planned.length ? planned : [...planned, ...anyDay])];
     m.fitBounds(boundsOf(pts), { padding: padding(), maxZoom: pts.length > 1 ? 15 : 14, duration });
   };
   const box = useRef<HTMLDivElement>(null);
@@ -98,6 +102,11 @@ export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding, cla
   }, [loaded, placeCount]);
 
   useEffect(() => {
+    if (loaded && map.current) fitAll(map.current, 600);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusDay]);
+
+  useEffect(() => {
     if (!loaded) return;
     (map.current?.getSource('trail') as GeoJSONSource | undefined)?.setData(trailGeoJson(trailPoints(trip)));
   }, [loaded, trip]);
@@ -118,7 +127,7 @@ export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding, cla
       {createPortal(<HomePin />, homeEl)}
       {createPortal(<GroupToken players={trip.players} />, tokenEl)}
       {trip.places.map(p =>
-        createPortal(<Pin place={p} onOpen={onOpenPlace && (() => onOpenPlace(p.id))} />, elFor(p.id), p.id))}
+        createPortal(<Pin place={p} faded={!shown.has(p.id)} onOpen={onOpenPlace && (() => onOpenPlace(p.id))} />, elFor(p.id), p.id))}
     </div>
   );
 }

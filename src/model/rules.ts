@@ -1,4 +1,4 @@
-import type { LatLng, Place, Trip } from './types';
+import type { DayFilter, LatLng, Place, Trip } from './types';
 
 const DAY_MS = 86_400_000;
 
@@ -40,3 +40,19 @@ export const sortPlaces = (places: Place[]) => [
 
 export const mapsUrl = (place: Pick<Place, 'name' | 'address'>) =>
   'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${place.name}, ${place.address}`);
+
+export const plannedDayOf = (trip: Trip, place: Place) =>
+  place.plannedDay != null && place.plannedDay >= 1 && place.plannedDay <= tripDayCount(trip) ? place.plannedDay : undefined;
+
+const dayOf = (trip: Trip, p: Place) => (p.reachedAt != null ? dayNumber(trip, p.reachedAt) : plannedDayOf(trip, p));
+// A day shows its own places (reached ones by the day reached), then any-day ones; other days are hidden.
+export function placesForDay(trip: Trip, day: DayFilter) {
+  if (day === 'all') return { planned: sortPlaces(trip.places), anyDay: [] as Place[] };
+  return {
+    planned: sortPlaces(trip.places.filter((p) => dayOf(trip, p) === day)),
+    anyDay: sortPlaces(trip.places.filter((p) => dayOf(trip, p) == null)),
+  };
+}
+
+export const defaultDayFilter = (trip: Trip, now = Date.now()): DayFilter =>
+  tsToLocalDay(now) < isoToDay(trip.startDate) ? 'all' : currentDay(trip, now);

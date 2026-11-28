@@ -74,4 +74,22 @@ describe('TripMap', () => {
     rerender(<TripMap trip={{ ...trip, places: [places[0]] }} />);
     expect(FakeMarker.instances.filter(m => m.removed)).toHaveLength(1);
   });
+
+  it('fits the chosen day and fades pins planned for other days', () => {
+    const trip = makeTrip({ places: [
+      makePlace({ id: 'a', name: 'Tor', lat: 52.5163, lng: 13.3777, plannedDay: 2 }),
+      makePlace({ id: 'b', name: 'Gallery', lat: 52.505, lng: 13.44, plannedDay: 3 }),
+      makePlace({ id: 'c', name: 'Park', lat: 52.48, lng: 13.40 }),
+    ] });
+    const { rerender } = render(<TripMap trip={trip} focusDay="all" />);
+    const m = FakeMap.instances[0];
+    act(() => m.fire('load'));
+    rerender(<TripMap trip={trip} focusDay={2} />);
+    const [bounds] = m.fitBounds.mock.calls.at(-1)!;
+    expect(bounds).toEqual([[13.3777, 52.5163], [13.4013, 52.5291]]); // Home + Day 2 only
+    const pin = (name: string) => FakeMarker.instances.map(x => x.getElement()).find(el => within(el).queryByRole('button', { name }))!;
+    expect(within(pin('Gallery')).getByRole('button')).toHaveAttribute('data-faded', 'true');
+    expect(within(pin('Tor')).getByRole('button')).toHaveAttribute('data-faded', 'false');
+    expect(within(pin('Park')).getByRole('button')).toHaveAttribute('data-faded', 'false');
+  });
 });

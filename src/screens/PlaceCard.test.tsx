@@ -92,4 +92,17 @@ describe('PlaceCard', () => {
     await waitFor(() => expect(props.onBack).toHaveBeenCalled());
     expect(props.store.deletePlace).toHaveBeenCalledWith('a');
   });
+
+  it('plans an unreached place for a day', async () => {
+    const props = setup('a');
+    await userEvent.selectOptions(screen.getByLabelText('Planned for'), 'Day 4 · Tue 8 Dec');
+    expect(props.store.updatePlace).toHaveBeenCalledWith('a', { plannedDay: 4 });
+    await userEvent.selectOptions(screen.getByLabelText('Planned for'), 'Any day');
+    expect(props.store.updatePlace).toHaveBeenLastCalledWith('a', { plannedDay: undefined });
+  });
+
+  it('hides the plan once reached', () => {
+    setup('b');
+    expect(screen.queryByLabelText('Planned for')).toBeNull();
+  });
 });

@@ -19,18 +19,20 @@ A game-style travel itinerary for a group. The group plans places to visit and t
 
 ## Out of scope
 
-Multi-device sync, accounts, per-player movement, day-by-day planning, place search/autocomplete, a one-tap hosted recap link, native app.
+Multi-device sync, accounts, per-player movement, time slots or reordering within a day, place search/autocomplete, a one-tap hosted recap link, native app.
 
 ## Screens
 
 1. **New trip** — destination, start and end dates, Home base address, players (name + profile photo from camera roll or selfie; each gets a ring colour). Button: "Start the quest ▶". Prompts to add the app to the home screen.
 2. **Main** — map on top, header "✦ Berlin Quest · Day 2 of 6". Pull-up sheet below with tabs 🏛️ Visit (n) and 🍽️ Eat & Drink (n).
-   - Row: checkbox, name, then the address (not reached) or "Day 2 · 📸 4" (reached).
+   - Day chips under the tabs: All · Day 1 … Day N. Default: All before the trip, today during it. Tapping "Day 2 of 6" jumps to today.
+   - A chosen day lists its own places, then the "Any day" ones under a heading; places planned for other days are hidden. On the map those pins fade and the view fits Home plus that day's places.
+   - Row: checkbox, name, then the address (not reached; "Day 3 · address" in All when planned) or "Day 2 · 📸 4" (reached).
    - Order: unreached first, in the order added; reached below, newest first.
-   - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address).
+   - Tap a row or a map pin → place card. "+ Add place" opens the add form (category, name, note, address, day — preset to the chosen day, else "Any day").
    - Sheet drags between peek, half and full.
    - Link to Recap.
-3. **Place card** — name, note, address, "Open in Google Maps ↗", reached status with day, photo grid with "+📷" (multi-select from camera roll), and a memory note (up to 200 characters) once the place is reached. Ticking a place moves the token, stamps the day and opens this card.
+3. **Place card** — name, note, address, "Open in Google Maps ↗", reached status with day ("Planned for" day picker while not reached), photo grid with "+📷" (multi-select from camera roll), and a memory note (up to 200 characters) once the place is reached. Ticking a place moves the token, stamps the day and opens this card.
 4. **Recap** — trail map, player faces, places grouped by day with their memory notes and photos. Buttons: "Create recap", "Export backup", "Import backup".
 
 Editing: a place's name, note, address and pin can be edited and the place deleted from its card. Players can be edited from a trip settings screen.
@@ -59,7 +61,7 @@ Trip    { id, destination, startDate, endDate,
           home: { address, lat, lng },
           players: [ { id, name, color, avatarPhotoId } ],
           places:  [ { id, category: 'visit'|'eat', name, note, address, lat, lng,
-                       createdAt, reachedAt?, memory, photoIds: [] } ] }
+                       createdAt, reachedAt?, plannedDay?, memory, photoIds: [] } ] }
 Photo   { id, blob, addedAt }
 ```
 
@@ -69,6 +71,7 @@ One trip at a time. Photos are stored separately from the trip record as Blobs.
 
 - **Token position:** the place with the latest `reachedAt`; Home if none. Unticking clears `reachedAt`, so the token returns to the previous place.
 - **Day number:** `(date of reachedAt − startDate) + 1`, using local calendar dates. The header shows today's day number, clamped to the trip range.
+- **Planned day:** optional 1-based trip day. Unset, or outside the trip after its dates change, means "Any day". A reached place belongs to the day it was reached. The recap still groups by the day a place was reached.
 - **List order:** unreached by `createdAt` ascending, then reached by `reachedAt` descending.
 - **Google Maps link:** `https://www.google.com/maps/search/?api=1&query=<encodeURIComponent(name + ", " + address)>`, opened in a new tab (hands off to the Google Maps app when installed).
 - **Address lookup:** Nominatim search on save, at most 1 request per second, biased to the trip destination. On no result or no signal, the pin drops at the map centre and the user drags it.
