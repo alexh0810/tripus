@@ -1,6 +1,5 @@
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, PaddingOptions } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { tokenPosition, trailPoints } from '../model/rules';

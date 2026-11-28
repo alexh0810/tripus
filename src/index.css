@@ -4,6 +4,8 @@
 @import "@fontsource/nunito/400.css";
 @import "@fontsource/nunito/700.css";
 @import "tailwindcss";
+/* In a layer so Tailwind utilities (e.g. `absolute`) beat MapLibre's `.maplibregl-map { position: relative }`. */
+@import "maplibre-gl/dist/maplibre-gl.css" layer(components);
 
 @theme {
   --color-orange: #FF6B35;
