@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { geocode } from '../geo/geocode';
 import { searchPlaces } from '../geo/searchPlaces';
 import { fakeStore } from '../test/fakeStore';
-import { makeTrip } from '../test/fixtures';
+import { makePlace, makeTrip } from '../test/fixtures';
 import { AddPlace } from './AddPlace';
 
 vi.mock('../geo/geocode', () => ({ geocode: vi.fn() }));
@@ -136,6 +136,46 @@ describe('AddPlace', () => {
       await userEvent.type(screen.getByLabelText('Address'), ' x');
       await userEvent.click(screen.getByRole('button', { name: 'Add to map' }));
       expect(geocode).toHaveBeenCalledWith('Mehringdamm 36, 10961 Berlin x', 'Berlin');
+    });
+  });
+
+  describe('editing', () => {
+    const curry = makePlace({ id: 'c', name: 'Curry 36', category: 'eat', note: 'Bring cash', address: 'Mehringdamm 36', lat: 52.4935, lng: 13.3877, plannedDay: 2 });
+    function edit() {
+      const store = fakeStore(makeTrip({ places: [curry] }));
+      const props = { store, defaultCategory: 'visit' as const, place: curry, onDone: vi.fn(), onBack: vi.fn(), toast: vi.fn() };
+      render(<AddPlace {...props} />);
+      return props;
+    }
+
+    it('starts filled in and saves changes without a new lookup', async () => {
+      const props = edit();
+      expect(screen.getByRole('heading', { name: 'Edit place' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Place to eat & drink' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByLabelText('Note')).toHaveValue('Bring cash');
+      expect(screen.getByLabelText('Day')).toHaveDisplayValue('Day 2 · Sun 6 Dec');
+      await new Promise(r => setTimeout(r, 400));
+      expect(searchPlaces).not.toHaveBeenCalled();
+      await userEvent.clear(screen.getByLabelText('Note'));
+      await userEvent.type(screen.getByLabelText('Note'), 'Cash only');
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+      expect(geocode).not.toHaveBeenCalled();
+      expect(screen.getByText('pin 52.4935,13.3877')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(props.onDone).toHaveBeenCalled());
+      expect(props.store.updatePlace).toHaveBeenCalledWith('c', {
+        category: 'eat', name: 'Curry 36', note: 'Cash only', address: 'Mehringdamm 36', lat: 52.4935, lng: 13.3877, plannedDay: 2,
+      });
+      expect(props.store.addPlace).not.toHaveBeenCalled();
+    });
+
+    it('looks up a changed address', async () => {
+      vi.mocked(geocode).mockResolvedValue({ lat: 52.5, lng: 13.4 });
+      edit();
+      await userEvent.clear(screen.getByLabelText('Address'));
+      await userEvent.type(screen.getByLabelText('Address'), 'Kurfürstendamm 195');
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+      expect(geocode).toHaveBeenCalledWith('Kurfürstendamm 195', 'Berlin');
     });
   });
 });

@@ -13,7 +13,7 @@ import { Toast } from './ui/Toast';
 type Screen =
   | { name: 'main' | 'setup' | 'recap' | 'itinerary' }
   | { name: 'add'; day?: number; fromItinerary?: boolean }
-  | { name: 'place'; id: string; fromItinerary?: boolean };
+  | { name: 'place' | 'edit'; id: string; fromItinerary?: boolean };
 
 export default function App() {
   const store = useTrip();
@@ -62,11 +62,21 @@ export default function App() {
 
   let overlay = null;
   if (screen.name === 'place') {
-    overlay = <PlaceCard key={screen.id} store={store} placeId={screen.id} onBack={screen.fromItinerary ? toItinerary : toMain} onToggle={toggle} toast={setMessage} />;
+    const { id, fromItinerary } = screen;
+    overlay = <PlaceCard key={id} store={store} placeId={id} onBack={fromItinerary ? toItinerary : toMain}
+      onEdit={() => setScreen({ name: 'edit', id, fromItinerary })} onToggle={toggle} toast={setMessage} />;
   } else if (screen.name === 'add') {
     const back = screen.fromItinerary ? toItinerary : toMain;
     const preset = screen.day ?? (day === 'all' ? undefined : day);
     overlay = <AddPlace store={store} defaultCategory={tab} defaultDay={preset} onDone={placeAdded} onBack={back} toast={setMessage} />;
+  } else if (screen.name === 'edit') {
+    const { id, fromItinerary } = screen;
+    const toCard = () => setScreen({ name: 'place', id, fromItinerary });
+    const editing = trip.places.find(p => p.id === id);
+    overlay = editing
+      ? <AddPlace key={id} store={store} defaultCategory={editing.category} place={editing} onBack={toCard}
+          onDone={() => { toCard(); setMessage('Changes saved.'); }} toast={setMessage} />
+      : null;
   } else if (screen.name === 'itinerary') {
     overlay = <Itinerary store={store} onBack={toMain} toast={setMessage}
       onOpenPlace={id => setScreen({ name: 'place', id, fromItinerary: true })}

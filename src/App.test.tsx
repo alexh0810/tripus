@@ -8,6 +8,7 @@ import { at, makePlace, makeTrip } from './test/fixtures';
 vi.mock('./store/useTrip', () => ({ useTrip: vi.fn() }));
 vi.mock('./store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
 vi.mock('./map/TripMap', () => ({ TripMap: () => null }));
+vi.mock('./map/PinPicker', () => ({ PinPicker: () => null }));
 
 const trip = makeTrip({
   places: [
@@ -85,5 +86,22 @@ describe('App', () => {
     expect(screen.getByLabelText('Day')).toHaveDisplayValue('Day 3 · Mon 7 Dec');
     fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(screen.getByRole('heading', { name: 'Itinerary' })).toBeInTheDocument();
+  });
+
+  it('edits a place from its card and returns to it', async () => {
+    const store = fakeStore(trip);
+    vi.mocked(useTrip).mockReturnValue(store);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Brandenburger Tor/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit place' }));
+    expect(screen.getByRole('heading', { name: 'Edit place' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to place' }));
+    expect(screen.getByRole('heading', { name: 'Brandenburger Tor' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit place' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('heading', { name: 'Brandenburger Tor' })).toBeInTheDocument();
+    expect(store.updatePlace).toHaveBeenCalledWith('a', expect.objectContaining({ name: 'Brandenburger Tor' }));
+    expect(screen.getByText('Changes saved.')).toBeInTheDocument();
   });
 });

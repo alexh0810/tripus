@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import { dayNumber, mapsUrl, plannedDayOf } from '../model/rules';
 import { MEMORY_MAX } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
-import { CameraIcon, CheckIcon, ChevronLeftIcon, ExternalIcon, LocationIcon } from '../ui/icons';
+import { CameraIcon, CheckIcon, ChevronLeftIcon, EditIcon, ExternalIcon, LocationIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
 import { Polaroid } from '../ui/Polaroid';
 import { dateOfDay } from './dates';
 import { DaySelect } from './DaySelect';
 import type { Store, Toast } from './types';
 
-type Props = { store: Store; placeId: string; onBack: () => void; onToggle: (id: string) => void; toast: Toast };
+type Props = { store: Store; placeId: string; onBack: () => void; onEdit: (id: string) => void; onToggle: (id: string) => void; toast: Toast };
 
-export function PlaceCard({ store, placeId, onBack, onToggle, toast }: Props) {
+export function PlaceCard({ store, placeId, onBack, onEdit, onToggle, toast }: Props) {
   const trip = store.trip!;
   const place = trip.places.find(p => p.id === placeId);
   const [memory, setMemory] = useState(place?.memory ?? '');
@@ -45,7 +45,10 @@ export function PlaceCard({ store, placeId, onBack, onToggle, toast }: Props) {
 
   return (
     <Page>
-      <IconButton label="Back to map" onClick={onBack}><ChevronLeftIcon /></IconButton>
+      <div className="flex justify-between">
+        <IconButton label="Back to map" onClick={onBack}><ChevronLeftIcon /></IconButton>
+        <IconButton label="Edit place" onClick={() => onEdit(place.id)}><EditIcon /></IconButton>
+      </div>
       <div className="flex flex-col items-start gap-2">
         {isVisit
           ? <span className="rounded-full bg-visit-tint px-3 py-0.5 text-[13px] font-bold text-navy">Place to visit</span>

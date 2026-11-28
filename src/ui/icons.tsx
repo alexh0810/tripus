@@ -26,3 +26,4 @@ export const LocationIcon = icon(<><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.
 export const CheckIcon = icon(<path d="M5 12.5l4.5 4.5L19 7.5" />, 3);
 export const ShareIcon = icon(<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" />, 2.4);
 export const ListIcon = icon(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, 2.4);
+export const EditIcon = icon(<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />, 2.2);

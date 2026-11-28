@@ -36,7 +36,7 @@ Multi-device sync, accounts, per-player movement, time slots or reordering withi
 4. **Itinerary** — opened from a list icon in the map header. One section per trip day ("Day 1 · Sat 5 Dec", "Today" tag during the trip), then "Any day". Each place shows its category icon, name, full note, address, and a day picker (reached places show "Reached"; they sit on the day they were reached). Visits and food mix in the order added. An empty day offers "+ Add place" with that day preset. Opening a place or adding one returns to the Itinerary.
 5. **Recap** — trail map, player faces, places grouped by day with their memory notes and photos. Buttons: "Create recap", "Export backup", "Import backup".
 
-Editing: a place's name, note, address and pin can be edited and the place deleted from its card. Players can be edited from a trip settings screen.
+Editing: the pencil on a place's card opens the Add place form filled in ("Edit place"): category, name, note, address, day, then the pin. The pin stays where it was unless the address changes. "Save changes" returns to the card. The place can be deleted from its card. Players can be edited from a trip settings screen.
 
 ## Visual style — Cozy Storybook
 

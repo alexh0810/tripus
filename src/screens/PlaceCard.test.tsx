@@ -13,7 +13,7 @@ const done = makePlace({ id: 'b', name: 'Museumsinsel', reachedAt: at('2026-12-0
 
 function setup(placeId: string, over = {}) {
   const store = fakeStore(makeTrip({ places: [open, done] }), over);
-  const props = { store, placeId, onBack: vi.fn(), onToggle: vi.fn(), toast: vi.fn() };
+  const props = { store, placeId, onBack: vi.fn(), onEdit: vi.fn(), onToggle: vi.fn(), toast: vi.fn() };
   render(<PlaceCard {...props} />);
   return props;
 }
@@ -104,5 +104,11 @@ describe('PlaceCard', () => {
   it('hides the plan once reached', () => {
     setup('b');
     expect(screen.queryByLabelText('Planned for')).toBeNull();
+  });
+
+  it('opens the edit form', async () => {
+    const props = setup('a');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit place' }));
+    expect(props.onEdit).toHaveBeenCalledWith('a');
   });
 });
