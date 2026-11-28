@@ -56,7 +56,7 @@ export function buildRecapHtml(trip: Trip, images: Record<string, string>) {
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(trip.destination)} Quest</title>
+<title>TripUs ${esc(trip.destination)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FAFAEE;color:#0D2B45;font-family:Nunito,system-ui,sans-serif}
@@ -75,7 +75,7 @@ blockquote{margin:10px 0 0 38px;font-style:italic}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .photos img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid #fff;box-shadow:0 2px 8px rgba(13,43,69,.2)}
 </style></head><body><main>
-<h1>${esc(trip.destination)} Quest</h1>
+<h1>TripUs ${esc(trip.destination)}</h1>
 <p class="sub">${reached.length} stops</p>
 <div class="players">${players}</div>
 <svg viewBox="0 0 600 360" role="img" aria-label="Trail map of the trip"><polyline points="${polyline}" fill="none" stroke="#FF6B35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 12"/>${dots}</svg>

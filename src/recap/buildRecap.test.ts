@@ -28,6 +28,12 @@ test('groups reached places by day and leaves out unreached ones', () => {
   expect(html).not.toContain('Not Yet Visited');
 });
 
+test('titles the recap with the app and destination', () => {
+  const html = buildRecapHtml(trip, images);
+  expect(html).toContain('<h1>TripUs Berlin</h1>');
+  expect(html).toContain('<title>TripUs Berlin</title>');
+});
+
 test('escapes user text', () => {
   const html = buildRecapHtml(trip, images);
   expect(html).toContain('Sunset &lt;script&gt;');

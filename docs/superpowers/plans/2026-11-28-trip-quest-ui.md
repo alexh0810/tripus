@@ -1881,7 +1881,7 @@ afterEach(() => vi.useRealTimers());
 describe('Main', () => {
   it('shows the quest title and today', () => {
     setup();
-    expect(screen.getByRole('heading', { name: 'Berlin Quest' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'TripUs Berlin' })).toBeInTheDocument();
     expect(screen.getByText('Day 2 of 6')).toBeInTheDocument();
   });
 
@@ -1987,7 +1987,7 @@ export function Main({ store, hidden, tab, onTab, onOpenPlace, onToggle, onAdd, 
       <TripMap trip={trip} onOpenPlace={onOpenPlace} className="absolute inset-0" />
       <header className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex items-start justify-between gap-2">
         <div className="flex flex-col items-start gap-2">
-          <h1 className="m-0 rounded-full bg-white px-4 py-2 font-display text-xl font-semibold shadow-card">{trip.destination} Quest</h1>
+          <h1 className="m-0 rounded-full bg-white px-4 py-2 font-display text-xl font-semibold shadow-card">TripUs {trip.destination}</h1>
           <p className="m-0 rounded-full bg-peach px-4 py-2 font-display text-[15px] font-semibold shadow-pop-peach">
             Day {currentDay(trip)} of {tripDayCount(trip)}
           </p>
@@ -2597,7 +2597,7 @@ afterEach(() => vi.clearAllMocks());
 describe('Recap', () => {
   it('shows the trip summary, players and days', () => {
     setup();
-    expect(screen.getByRole('heading', { name: 'Berlin Quest' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'TripUs Berlin' })).toBeInTheDocument();
     expect(screen.getByText('5 Dec – 10 Dec · 6 days · 2 stops')).toBeInTheDocument();
     expect(screen.getByText('Alex')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Day 1 · Sat 5 Dec/ })).toBeInTheDocument();
@@ -2731,7 +2731,7 @@ export function Recap({ store, onBack, toast, onImported = () => window.location
     <Page>
       <IconButton label="Back to map" onClick={onBack}><ChevronLeftIcon /></IconButton>
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 font-display text-[32px] font-semibold">{trip.destination} Quest</h1>
+        <h1 className="m-0 font-display text-[32px] font-semibold">TripUs {trip.destination}</h1>
         <div className="text-[15px] text-muted">
           {shortDate(trip.startDate)} – {shortDate(trip.endDate)} · {tripDayCount(trip)} days · {stops} stops
         </div>
@@ -2879,7 +2879,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Brandenburger Tor/ }));
     expect(screen.getByRole('heading', { name: 'Brandenburger Tor' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
-    expect(screen.getByRole('heading', { name: 'Berlin Quest' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'TripUs Berlin' })).toBeInTheDocument();
   });
 
   it('opens trip settings and the recap', () => {
@@ -3010,7 +3010,7 @@ git commit -m "feat(app): screen routing and tick-then-open flow"
 **Files:** none changed unless a step fails.
 
 - [ ] **Step 1: Start the dev server** — run `npm run dev` and open the printed URL at 390×844 (phone emulation).
-- [ ] **Step 2: New trip** — Berlin, 5–10 Dec 2026, Home "Torstraße 1, 10119 Berlin", players Alex + Sam with one photo. Expected: Main shows "Berlin Quest", "Day 1 of 6" (before the trip), the cream map, the Home pin and the token with both faces.
+- [ ] **Step 2: New trip** — Berlin, 5–10 Dec 2026, Home "Torstraße 1, 10119 Berlin", players Alex + Sam with one photo. Expected: Main shows "TripUs Berlin", "Day 1 of 6" (before the trip), the cream map, the Home pin and the token with both faces.
 - [ ] **Step 3: Places** — add "Curry 36" (Eat, "Mehringdamm 36, 10961 Berlin") and "Museumsinsel" (Visit). Expected: pin check screen, drag works, toast "Curry 36 is on the map.", Eat tab selected, grey pins.
 - [ ] **Step 4: Tick** — tick Museumsinsel in the list. Expected: token glides from Home in about 1 s, dotted Orange trail appears, pin turns Blue, card opens with "Reached on Day 1". Add two photos; write a memory note; counter reads `n/200`.
 - [ ] **Step 5: Untick** — tap "Mark as not visited". Expected: back on map, toast, token returns to Home, trail gone.
