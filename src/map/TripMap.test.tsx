@@ -1,0 +1,58 @@
+import { act, fireEvent, render, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { tokenPosition, trailPoints } from '../model/rules';
+import { at, makePlace, makeTrip } from '../test/fixtures';
+import { FakeMap, FakeMarker, resetMapMocks } from '../test/maplibreMock';
+import { TripMap } from './TripMap';
+
+vi.mock('maplibre-gl', async () => (await import('../test/maplibreMock')).default);
+vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
+
+const places = [
+  makePlace({ id: 'a', name: 'Brandenburger Tor', lat: 52.5163, lng: 13.3777, reachedAt: at('2026-12-05', '10:00') }),
+  makePlace({ id: 'b', name: 'Curry 36', category: 'eat', lat: 52.4935, lng: 13.3878 }),
+];
+
+beforeEach(resetMapMocks);
+
+describe('TripMap', () => {
+  it('adds Home, the token and one pin per place', () => {
+    const trip = makeTrip({ places });
+    render(<TripMap trip={trip} />);
+    expect(FakeMarker.instances).toHaveLength(2 + places.length);
+    const token = FakeMarker.instances.find(m => within(m.getElement()).queryByRole('img', { name: 'Group: Alex, Sam' }))!;
+    const pos = tokenPosition(trip);
+    expect(token.lngLat).toEqual([pos.lng, pos.lat]);
+  });
+
+  it('draws the trail through reached places once the map loads', () => {
+    const trip = makeTrip({ places });
+    render(<TripMap trip={trip} />);
+    act(() => FakeMap.instances[0].fire('load'));
+    const data = FakeMap.instances[0].sources.trail.data as { geometry: { coordinates: number[][] } };
+    expect(data.geometry.coordinates).toEqual(trailPoints(trip).map(p => [p.lng, p.lat]));
+  });
+
+  it('opens a place when its pin is tapped', () => {
+    const onOpenPlace = vi.fn();
+    render(<TripMap trip={makeTrip({ places })} onOpenPlace={onOpenPlace} />);
+    const pin = FakeMarker.instances.find(m => within(m.getElement()).queryByRole('button', { name: 'Curry 36' }))!;
+    fireEvent.click(within(pin.getElement()).getByRole('button', { name: 'Curry 36' }));
+    expect(onOpenPlace).toHaveBeenCalledWith('b');
+  });
+
+  it('pans to the token when a new place is reached', () => {
+    const trip = makeTrip({ places });
+    const { rerender } = render(<TripMap trip={trip} />);
+    const reached = { ...places[1], reachedAt: at('2026-12-05', '13:00') };
+    rerender(<TripMap trip={{ ...trip, places: [places[0], reached] }} />);
+    expect(FakeMap.instances[0].easeTo).toHaveBeenCalledWith(expect.objectContaining({ center: [reached.lng, reached.lat] }));
+  });
+
+  it('removes the pin of a deleted place', () => {
+    const trip = makeTrip({ places });
+    const { rerender } = render(<TripMap trip={trip} />);
+    rerender(<TripMap trip={{ ...trip, places: [places[0]] }} />);
+    expect(FakeMarker.instances.filter(m => m.removed)).toHaveLength(1);
+  });
+});

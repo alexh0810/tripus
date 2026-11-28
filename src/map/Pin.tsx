@@ -1,0 +1,27 @@
+import type { Place } from '../model/types';
+import { EatIcon, HomeIcon, VisitIcon } from '../ui/icons';
+import { C } from '../ui/theme';
+
+export function Pin({ place, onOpen }: { place: Place; onOpen?: () => void }) {
+  const reached = place.reachedAt != null;
+  const accent = place.category === 'visit' ? C.blue : C.eat;
+  const Icon = place.category === 'visit' ? VisitIcon : EatIcon;
+  return (
+    <button type="button" aria-label={place.name} onClick={onOpen} data-reached={reached}
+      className="flex size-11 items-center justify-center rounded-full border-[3px] bg-white p-0 shadow-[0_3px_0_rgba(13,43,69,0.18)]"
+      style={{ borderColor: reached ? accent : C.ringIdle }}>
+      <Icon style={{ color: reached ? accent : C.pinIdle }} />
+    </button>
+  );
+}
+
+export function HomePin() {
+  return (
+    <div className="flex flex-col items-center">
+      <span className="flex size-10 items-center justify-center rounded-full border-[3px] border-ink bg-white text-ink">
+        <HomeIcon />
+      </span>
+      <span className="mt-0.5 rounded-full bg-ink px-2 font-display text-[11px] font-medium text-white">Home</span>
+    </div>
+  );
+}

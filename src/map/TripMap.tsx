@@ -1,0 +1,109 @@
+import * as maplibregl from 'maplibre-gl';
+import type { GeoJSONSource, PaddingOptions } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { tokenPosition, trailPoints } from '../model/rules';
+import type { LatLng, Trip } from '../model/types';
+import { GroupToken } from '../ui/GroupToken';
+import { C } from '../ui/theme';
+import { animateMarker, boundsOf, trailGeoJson } from './geometry';
+import { HomePin, Pin } from './Pin';
+import { STYLE } from './style';
+
+type Props = {
+  trip: Trip;
+  onOpenPlace?: (id: string) => void;
+  interactive?: boolean;
+  fitPadding?: number | PaddingOptions;
+  className?: string;
+};
+
+const MAIN_PADDING: PaddingOptions = { top: 140, bottom: 300, left: 48, right: 48 };
+const ll = (p: LatLng): [number, number] => [p.lng, p.lat];
+
+export function TripMap({ trip, onOpenPlace, interactive = true, fitPadding = MAIN_PADDING, className }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const home = useRef<maplibregl.Marker | null>(null);
+  const token = useRef<maplibregl.Marker | null>(null);
+  const tokenAt = useRef<LatLng>(tokenPosition(trip));
+  const pins = useRef<Record<string, maplibregl.Marker>>({});
+  const pinEls = useRef<Record<string, HTMLDivElement>>({});
+  const [homeEl] = useState(() => document.createElement('div'));
+  const [tokenEl] = useState(() => {
+    const el = document.createElement('div');
+    el.style.zIndex = '2';
+    return el;
+  });
+  const [loaded, setLoaded] = useState(false);
+  const elFor = (id: string) => (pinEls.current[id] ??= document.createElement('div'));
+
+  useEffect(() => {
+    const m = new maplibregl.Map({
+      container: box.current!, style: STYLE, center: ll(trip.home), zoom: 13, interactive,
+      attributionControl: { compact: true },
+    });
+    map.current = m;
+    home.current = new maplibregl.Marker({ element: homeEl }).setLngLat(ll(trip.home)).addTo(m);
+    token.current = new maplibregl.Marker({ element: tokenEl, anchor: 'bottom' }).setLngLat(ll(tokenAt.current)).addTo(m);
+    m.on('load', () => {
+      m.addSource('trail', { type: 'geojson', data: trailGeoJson(trailPoints(trip)) });
+      m.addLayer({
+        id: 'trail', type: 'line', source: 'trail',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C.orange, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
+      });
+      const pts = [trip.home, ...trip.places];
+      if (pts.length > 1) m.fitBounds(boundsOf(pts), { padding: fitPadding, maxZoom: 15, duration: 0 });
+      setLoaded(true);
+    });
+    return () => { m.remove(); map.current = null; };
+    // mount-only: the effects below sync later trip changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => { home.current?.setLngLat(ll(trip.home)); }, [trip.home]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    for (const p of trip.places) {
+      if (pins.current[p.id]) pins.current[p.id].setLngLat(ll(p));
+      else pins.current[p.id] = new maplibregl.Marker({ element: elFor(p.id) }).setLngLat(ll(p)).addTo(m);
+    }
+    const ids = new Set(trip.places.map(p => p.id));
+    for (const id of Object.keys(pins.current)) {
+      if (ids.has(id)) continue;
+      pins.current[id].remove();
+      delete pins.current[id];
+      delete pinEls.current[id];
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trip.places]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    (map.current?.getSource('trail') as GeoJSONSource | undefined)?.setData(trailGeoJson(trailPoints(trip)));
+  }, [loaded, trip]);
+
+  const pos = tokenPosition(trip);
+  useEffect(() => {
+    const from = tokenAt.current;
+    if (!token.current || (from.lat === pos.lat && from.lng === pos.lng)) return;
+    tokenAt.current = pos;
+    map.current?.easeTo({ center: ll(pos), padding: fitPadding, duration: 900 });
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return animateMarker(token.current, from, pos, reduce ? 0 : 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pos.lat, pos.lng]);
+
+  return (
+    <div ref={box} className={className}>
+      {createPortal(<HomePin />, homeEl)}
+      {createPortal(<GroupToken players={trip.players} />, tokenEl)}
+      {trip.places.map(p =>
+        createPortal(<Pin place={p} onOpen={onOpenPlace && (() => onOpenPlace(p.id))} />, elFor(p.id), p.id))}
+    </div>
+  );
+}
