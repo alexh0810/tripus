@@ -15,11 +15,11 @@ const tsToLocalDay = (ts: number) => {
 export const tripDayCount = (trip: Trip) =>
   Math.max(1, Math.round((isoToDay(trip.endDate) - isoToDay(trip.startDate)) / DAY_MS) + 1);
 
+// Clamped to the trip: a stop before the first day counts as Day 1, after the last as the last day.
 export const dayNumber = (trip: Trip, ts: number) =>
-  Math.round((tsToLocalDay(ts) - isoToDay(trip.startDate)) / DAY_MS) + 1;
+  Math.min(tripDayCount(trip), Math.max(1, Math.round((tsToLocalDay(ts) - isoToDay(trip.startDate)) / DAY_MS) + 1));
 
-export const currentDay = (trip: Trip, now = Date.now()) =>
-  Math.min(tripDayCount(trip), Math.max(1, dayNumber(trip, now)));
+export const currentDay = (trip: Trip, now = Date.now()) => dayNumber(trip, now);
 
 export const reachedInOrder = (places: Place[]) =>
   places.filter((p) => p.reachedAt != null).sort((a, b) => a.reachedAt! - b.reachedAt!);

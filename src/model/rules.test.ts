@@ -23,9 +23,9 @@ test('dayNumber uses the local calendar date', () => {
   expect(dayNumber(trip(), local(2026, 12, 7, 0, 0))).toBe(3);
 });
 
-test('dayNumber can fall outside the trip', () => {
-  expect(dayNumber(trip(), local(2026, 12, 4))).toBe(0);
-  expect(dayNumber(trip(), local(2026, 12, 12))).toBe(8);
+test('dayNumber stays inside the trip', () => {
+  expect(dayNumber(trip(), local(2026, 11, 28))).toBe(1);
+  expect(dayNumber(trip(), local(2026, 12, 12))).toBe(6);
 });
 
 test('currentDay clamps to the trip range', () => {
