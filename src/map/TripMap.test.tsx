@@ -5,6 +5,7 @@ import { at, makePlace, makeTrip } from '../test/fixtures';
 import { FakeMap, FakeMarker, resetMapMocks } from '../test/maplibreMock';
 import { TripMap } from './TripMap';
 import { sheetHeight } from '../ui/Sheet';
+import { CHRISTMAS, setTheme } from '../ui/theme';
 
 vi.mock('maplibre-gl', async () => (await import('../test/maplibreMock')).default);
 vi.mock('../store/usePhotoUrl', () => ({ usePhotoUrl: () => undefined }));
@@ -91,5 +92,21 @@ describe('TripMap', () => {
     expect(within(pin('Gallery')).getByRole('button')).toHaveAttribute('data-faded', 'true');
     expect(within(pin('Tor')).getByRole('button')).toHaveAttribute('data-faded', 'false');
     expect(within(pin('Park')).getByRole('button')).toHaveAttribute('data-faded', 'false');
+  });
+
+  it('restyles for a new theme and redraws the trail on top', () => {
+    const trip = makeTrip({ places });
+    render(<TripMap trip={trip} />);
+    const m = FakeMap.instances[0];
+    act(() => m.fire('load'));
+    act(() => setTheme('christmas'));
+    const [style] = m.setStyle.mock.calls[0];
+    expect(style.layers[0].paint['background-color']).toBe(CHRISTMAS.cream);
+    m.sources = {};
+    m.layers = [];
+    act(() => m.fire('style.load'));
+    expect(m.sources.trail).toBeDefined();
+    expect(m.layers).toEqual([expect.objectContaining({ id: 'trail', paint: expect.objectContaining({ 'line-color': CHRISTMAS.crimson }) })]);
+    act(() => setTheme('classic'));
   });
 });

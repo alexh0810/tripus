@@ -1,9 +1,10 @@
 import type { Place } from '../model/types';
 import { EatIcon, HomeIcon, VisitIcon } from '../ui/icons';
-import { C } from '../ui/theme';
+import { usePalette } from '../ui/theme';
 
 export function Pin({ place, faded = false, onOpen }: { place: Place; faded?: boolean; onOpen?: () => void }) {
   const reached = place.reachedAt != null;
+  const C = usePalette();
   const accent = place.category === 'visit' ? C.navy : C.eat;
   const Icon = place.category === 'visit' ? VisitIcon : EatIcon;
   return (

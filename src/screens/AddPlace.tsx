@@ -14,7 +14,7 @@ type Props = { store: Store; defaultCategory: Category; defaultDay?: number; pla
 const INPUT = 'rounded-[14px] border-2 border-line bg-white px-3.5 text-base font-normal text-ink';
 const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 const ON = 'bg-ink text-white';
-const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#EEE6DC]';
+const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_var(--color-line)]';
 
 export function AddPlace({ store, defaultCategory, defaultDay, place: editing, onDone, onBack, toast }: Props) {
   const trip = store.trip!;

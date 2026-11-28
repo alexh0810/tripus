@@ -40,6 +40,28 @@
   --font-body: "Nunito", system-ui, sans-serif;
 }
 
+:root[data-theme="christmas"] {
+  --color-crimson: #B3261E;
+  --color-peach: #F2C14E;
+  --color-cream: #FFFBF5;
+  --color-navy: #1F5A3D;
+  --color-paper: #FFFBF5;
+  --color-line: #EDE6D8;
+  --color-park: #DDE8D8;
+  --color-water: #D3E0EA;
+  --color-eat: #B3261E;
+  --color-eat-ink: #8C1D17;
+  --color-eat-tint: #F8DEDB;
+  --color-visit-tint: #DDE9E1;
+  --color-handle: #E4DCCB;
+  --color-dash: #C9B79A;
+  --shadow-card: 0 3px 0 #EDE6D8;
+  --shadow-pop-line: 0 4px 0 #EDE6D8;
+  --shadow-pop-crimson: 0 4px 0 #7E1A15;
+  --shadow-pop-navy: 0 4px 0 #123826;
+  --shadow-pop-peach: 0 3px 0 #C99A2E;
+}
+
 @layer base {
   html, body, #root { height: 100%; }
   body {

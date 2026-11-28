@@ -10,9 +10,14 @@ export class FakeMap {
   fitBounds = vi.fn();
   easeTo = vi.fn();
   remove = vi.fn();
+  setStyle = vi.fn();
   options: Record<string, unknown>;
   constructor(options: Record<string, unknown>) { this.options = options; FakeMap.instances.push(this); }
   on(event: string, cb: Handler) { (this.handlers[event] ??= []).push(cb); return this; }
+  once(event: string, cb: Handler) {
+    const wrap: Handler = e => { this.handlers[event] = this.handlers[event].filter(h => h !== wrap); cb(e); };
+    return this.on(event, wrap);
+  }
   fire(event: string, e?: unknown) { this.handlers[event]?.forEach(cb => cb(e)); }
   addSource(id: string, spec: { data: unknown }) {
     const src = { data: spec.data, setData(d: unknown) { src.data = d; } };

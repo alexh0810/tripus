@@ -1,10 +1,10 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import { C } from '../ui/theme';
+import type { Palette } from '../ui/theme';
 
 const MAJOR = ['motorway', 'trunk', 'primary'];
 
 // OpenMapTiles schema layers served by OpenFreeMap. Glyphs are Noto Sans: MapLibre cannot render Fredoka from CSS.
-export const STYLE: StyleSpecification = {
+export const buildStyle = (C: Palette): StyleSpecification => ({
   version: 8,
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
@@ -39,4 +39,4 @@ export const STYLE: StyleSpecification = {
       paint: { 'text-color': C.navy, 'text-halo-color': C.cream, 'text-halo-width': 1.5 },
     },
   ],
-};
+});

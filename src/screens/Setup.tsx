@@ -8,6 +8,7 @@ import { CameraIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '../ui/
 import { InstallHint } from '../ui/InstallHint';
 import { Page } from '../ui/Page';
 import type { Store, Toast } from './types';
+import { useTheme, type ThemeName } from '../ui/theme';
 
 type DraftPlayer = Player & { file?: File; preview?: string };
 
@@ -19,6 +20,7 @@ const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 type Props = { store: Store; toast: Toast; onDone: () => void; onBack?: () => void; onRestored?: () => void };
 
 export function Setup({ store, toast, onDone, onBack, onRestored = () => location.reload() }: Props) {
+  const [theme, setTheme] = useTheme();
   const trip = store.trip;
   const [dest, setDest] = useState(trip?.destination ?? '');
   const [start, setStart] = useState(trip?.startDate ?? '');
@@ -144,6 +146,20 @@ export function Setup({ store, toast, onDone, onBack, onRestored = () => locatio
         })}
         <Button variant="secondary" onClick={() => setPlayers(ps => [...ps, newPlayer(ps.length)])}>+ Add player</Button>
       </section>
+
+      {onBack && (
+        <section className="flex flex-col gap-3">
+          <h2 className="m-0 font-display text-[22px] font-semibold">Theme</h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            {([['classic', 'Classic'], ['christmas', 'Christmas']] as [ThemeName, string][]).map(([name, label]) => (
+              <button key={name} type="button" aria-pressed={theme === name} onClick={() => setTheme(name)}
+                className={`h-12 rounded-full font-display text-base font-semibold ${theme === name ? 'bg-ink text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_var(--color-line)]'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Button onClick={save} disabled={busy} className="mt-1">
         {onBack ? 'Save changes' : <>Start the quest <ChevronRightIcon /></>}

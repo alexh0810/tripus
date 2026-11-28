@@ -1,19 +1,20 @@
 import * as maplibregl from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
-import { C } from '../ui/theme';
+import { usePalette } from '../ui/theme';
 import type { LatLng } from '../model/types';
-import { STYLE } from './style';
+import { buildStyle } from './style';
 
 type Props = { value: LatLng; onChange: (p: LatLng) => void; className?: string };
 
 export function PinPicker({ value, onChange, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const palette = usePalette();
   const changed = useRef(onChange);
   changed.current = onChange;
 
   useEffect(() => {
-    const map = new maplibregl.Map({ container: box.current!, style: STYLE, center: [value.lng, value.lat], zoom: 15 });
-    const marker = new maplibregl.Marker({ draggable: true, color: C.crimson }).setLngLat([value.lng, value.lat]).addTo(map);
+    const map = new maplibregl.Map({ container: box.current!, style: buildStyle(palette), center: [value.lng, value.lat], zoom: 15 });
+    const marker = new maplibregl.Marker({ draggable: true, color: palette.crimson }).setLngLat([value.lng, value.lat]).addTo(map);
     marker.on('dragend', () => {
       const p = marker.getLngLat();
       changed.current({ lat: p.lat, lng: p.lng });

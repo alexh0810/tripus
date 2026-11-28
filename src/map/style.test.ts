@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { STYLE } from './style';
+import { C, CHRISTMAS } from '../ui/theme';
+import { buildStyle } from './style';
+
+const STYLE = buildStyle(C);
 
 const layer = (id: string) => STYLE.layers.find(l => l.id === id) as { paint: Record<string, unknown> };
 
@@ -13,5 +16,13 @@ describe('storybook map style', () => {
 
   it('reads OpenFreeMap tiles', () => {
     expect(STYLE.sources.omt).toMatchObject({ type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
+  });
+
+  it('paints snow land and pine-tinted parks for Christmas', () => {
+    const xmas = buildStyle(CHRISTMAS).layers;
+    const paint = (id: string) => (xmas.find(l => l.id === id) as { paint: Record<string, unknown> }).paint;
+    expect(paint('land')['background-color']).toBe('#F4F1EA');
+    expect(paint('park')['fill-color']).toBe('#DDE8D8');
+    expect(paint('districts')['text-color']).toBe('#1F5A3D');
   });
 });

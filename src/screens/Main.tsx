@@ -43,7 +43,7 @@ export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onTog
       <div className="flex gap-1.5 overflow-x-auto px-5 pt-2 pb-1 [scrollbar-width:none]">
         {days.map(d => (
           <button key={d} type="button" aria-pressed={day === d} onClick={() => onDay(d)}
-            className={`h-8 flex-none rounded-full px-3 text-sm font-bold ${day === d ? 'bg-navy text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_#EEE6DC]'}`}>
+            className={`h-8 flex-none rounded-full px-3 text-sm font-bold ${day === d ? 'bg-navy text-white' : 'bg-white text-ink shadow-[inset_0_0_0_2px_var(--color-line)]'}`}>
             {d === 'all' ? 'All' : `Day ${d}`}
           </button>
         ))}

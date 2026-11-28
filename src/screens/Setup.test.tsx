@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setTheme } from '../ui/theme';
 import { importBackup } from '../backup/backup';
 import { geocode } from '../geo/geocode';
 import { fakeStore } from '../test/fakeStore';
@@ -127,6 +128,24 @@ describe('Setup (trip settings)', () => {
     await waitFor(() => expect(store.updateTrip).toHaveBeenCalled());
     const players = vi.mocked(store.updateTrip).mock.calls[0][0].players!;
     expect(players[2]).toEqual({ id: expect.any(String), name: 'Kim', color: '#FFCF99' });
+  });
+});
+
+describe('Setup (theme)', () => {
+  afterEach(() => setTheme('classic'));
+
+  it('switches to Christmas right away and remembers it', async () => {
+    render(<Setup store={fakeStore(makeTrip())} toast={vi.fn()} onDone={vi.fn()} onBack={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Christmas' }));
+    expect(screen.getByRole('button', { name: 'Christmas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.dataset.theme).toBe('christmas');
+    expect(localStorage.getItem('tripus-theme')).toBe('christmas');
+  });
+
+  it('is not offered when starting a new trip', () => {
+    render(<Setup store={fakeStore(null)} toast={vi.fn()} onDone={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Christmas' })).toBeNull();
   });
 });
 

@@ -6,10 +6,10 @@ import { placesForDay, tokenPosition, trailPoints } from '../model/rules';
 import type { DayFilter, LatLng, Trip } from '../model/types';
 import { GroupToken } from '../ui/GroupToken';
 import { sheetHeight } from '../ui/Sheet';
-import { C } from '../ui/theme';
+import { usePalette } from '../ui/theme';
 import { animateMarker, boundsOf, trailGeoJson } from './geometry';
 import { HomePin, Pin } from './Pin';
-import { STYLE } from './style';
+import { buildStyle } from './style';
 
 type Props = {
   trip: Trip;
@@ -49,22 +49,29 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
   });
   const [loaded, setLoaded] = useState(false);
   const elFor = (id: string) => (pinEls.current[id] ??= document.createElement('div'));
+  const palette = usePalette();
+  const latest = useRef({ trip, palette });
+  latest.current = { trip, palette };
+  // setStyle drops runtime layers, so the trail is re-added after every style load.
+  const addTrail = (m: maplibregl.Map) => {
+    m.addSource('trail', { type: 'geojson', data: trailGeoJson(trailPoints(latest.current.trip)) });
+    m.addLayer({
+      id: 'trail', type: 'line', source: 'trail',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': latest.current.palette.crimson, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
+    });
+  };
 
   useEffect(() => {
     const m = new maplibregl.Map({
-      container: box.current!, style: STYLE, center: ll(trip.home), zoom: 13, interactive,
+      container: box.current!, style: buildStyle(palette), center: ll(trip.home), zoom: 13, interactive,
       attributionControl: { compact: true },
     });
     map.current = m;
     home.current = new maplibregl.Marker({ element: homeEl }).setLngLat(ll(trip.home)).addTo(m);
     token.current = new maplibregl.Marker({ element: tokenEl, anchor: 'bottom' }).setLngLat(ll(tokenAt.current)).addTo(m);
     m.on('load', () => {
-      m.addSource('trail', { type: 'geojson', data: trailGeoJson(trailPoints(trip)) });
-      m.addLayer({
-        id: 'trail', type: 'line', source: 'trail',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': C.crimson, 'line-width': 5, 'line-dasharray': [0.1, 2.2] },
-      });
+      addTrail(m);
       fitAll(m, 0);
       setLoaded(true);
     });
@@ -72,6 +79,16 @@ export function TripMap({ trip, focusDay = 'all', onOpenPlace, interactive = tru
     // mount-only: the effects below sync later trip changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const styled = useRef(palette);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !loaded || styled.current === palette) return;
+    styled.current = palette;
+    m.setStyle(buildStyle(palette), { diff: false });
+    m.once('style.load', () => addTrail(m));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [palette, loaded]);
 
   useEffect(() => { home.current?.setLngLat(ll(trip.home)); }, [trip.home]);
 
