@@ -9,7 +9,7 @@ describe('Pin', () => {
     render(<Pin place={makePlace({ id: 'a', name: 'Museumsinsel' })} />);
     const pin = screen.getByRole('button', { name: 'Museumsinsel' });
     expect(pin).toHaveAttribute('data-reached', 'false');
-    expect(pin).toHaveStyle({ borderColor: '#E5DCB8' });
+    expect(pin).toHaveStyle({ borderColor: '#E3D2C6' });
   });
 
   it('turns Blue for a reached Visit place and Eat-orange for a reached Eat place', () => {

@@ -98,12 +98,12 @@ function mapSvg(trip: Trip, reached: Place[]) {
     + `<text class="num" x="${f(p.x)}" y="${f(p.y + 5)}" text-anchor="middle">${i + 1}</text>`).join('');
   const labels = [label(home.x, home.y, 'Home'), ...stops.map((p, i) => label(p.x, p.y, reached[i].name))].join('');
   return `<svg viewBox="0 0 ${MAP_W} ${h}" role="img" aria-label="Trail map: Home, then ${plural(reached.length, 'stop')} in the order the group reached them">`
-    + `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#FF8C42" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"/>`
+    + `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}" fill="none" stroke="#FF3C38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.5 11"/>`
     + `${homePin}${pins}${labels}</svg>`;
 }
 
 const STYLE = `
-:root{--orange:#FF8C42;--yellow:#FFF275;--cream:#FFF8D6;--wine:#A23E48;--slate:#6C8EAD;--ink:#1F2A37;--paper:#FFFDF2;--muted:#5B6472;--line:#EFE6C4;--eat:#FF3C38}
+:root{--orange:#FF8C42;--yellow:#FFF275;--cream:#FBF3EA;--wine:#A23E48;--slate:#6C8EAD;--ink:#1F2A37;--paper:#FFF9F4;--muted:#5B6472;--line:#EEDFD5;--eat:#FF3C38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:28px 16px 40px}
@@ -133,7 +133,7 @@ h1,h2,h3{margin:0;font-weight:600;font-family:Fredoka,system-ui,sans-serif}
 .n{width:28px;height:28px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
 .n.visit{background:var(--slate)}.n.eat{background:var(--eat)}
 .tag{margin-left:auto;font:700 12px Nunito,sans-serif;border-radius:999px;padding:2px 10px;white-space:nowrap}
-.tag.visit{background:#E3EBF3;color:var(--wine)}.tag.eat{background:#FFE0DE;color:#B3201D}
+.tag.visit{background:#E3EBF3;color:#4F7393}.tag.eat{background:#FFE0DE;color:#B3201D}
 .memory{font-family:"Gochi Hand",cursive;font-size:21px;line-height:1.25;color:var(--wine);margin:10px 0 0 38px}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 4px 0}
 .polaroid{position:relative;background:#fff;padding:5px 5px 18px;box-shadow:0 3px 8px rgba(31,42,55,.2)}

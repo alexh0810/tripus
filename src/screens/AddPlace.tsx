@@ -13,7 +13,7 @@ type Props = { store: Store; defaultCategory: Category; defaultDay?: number; onD
 const INPUT = 'rounded-[14px] border-2 border-line bg-white px-3.5 text-base font-normal text-ink';
 const LABEL = 'flex flex-col gap-1.5 text-sm font-bold';
 const ON = 'bg-ink text-white';
-const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#EFE6C4]';
+const OFF = 'bg-white text-ink shadow-[inset_0_0_0_2px_#EEDFD5]';
 
 export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, toast }: Props) {
   const trip = store.trip!;

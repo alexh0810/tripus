@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'TripUs',
         short_name: 'TripUs',
         theme_color: '#FF8C42',
-        background_color: '#FFFDF2',
+        background_color: '#FFF9F4',
         display: 'standalone',
         start_url: '.',
         icons: [

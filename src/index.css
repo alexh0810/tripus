@@ -10,25 +10,26 @@
 @theme {
   --color-orange: #FF8C42;
   --color-yellow: #FFF275;
-  --color-cream: #FFF8D6;
+  --color-cream: #FBF3EA;
   --color-wine: #A23E48;
   --color-slate: #6C8EAD;
+  --color-slate-ink: #4F7393;
   --color-ink: #1F2A37;
-  --color-paper: #FFFDF2;
+  --color-paper: #FFF9F4;
   --color-muted: #5B6472;
-  --color-line: #EFE6C4;
-  --color-park: #EEEDC0;
-  --color-water: #CBD9E6;
+  --color-line: #EEDFD5;
+  --color-park: #F6E2D3;
+  --color-water: #C3D4E4;
   --color-eat: #FF3C38;
   --color-eat-ink: #B3201D;
   --color-eat-tint: #FFE0DE;
   --color-visit-tint: #E3EBF3;
-  --color-handle: #E5DCB8;
+  --color-handle: #E3D2C6;
   --color-check-off: #7D8896;
-  --color-dash: #C2B486;
+  --color-dash: #C9A898;
 
-  --shadow-card: 0 3px 0 #EFE6C4;
-  --shadow-pop-line: 0 4px 0 #EFE6C4;
+  --shadow-card: 0 3px 0 #EEDFD5;
+  --shadow-pop-line: 0 4px 0 #EEDFD5;
   --shadow-pop-orange: 0 4px 0 #D96A26;
   --shadow-pop-wine: 0 4px 0 #7A2C35;
   --shadow-pop-yellow: 0 3px 0 #D9C843;

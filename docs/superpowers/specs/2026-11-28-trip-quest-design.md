@@ -39,12 +39,12 @@ Editing: a place's name, note, address and pin can be edited and the place delet
 
 ## Visual style — Cozy Storybook
 
-- Palette (coolors.co/fff275-ff8c42-ff3c38-a23e48-6c8ead): Orange `#FF8C42` (primary buttons with Ink text, shadow `#D96A26`; trail), Yellow `#FFF275` (active tab, day badge, avatar fallback; shadow `#D9C843`), Red `#FF3C38` (Eat pins), Wine `#A23E48` (title, links, chip text, Google Maps button with white text; shadow `#7A2C35`), Slate `#6C8EAD` (reached checks, Visit pins). Slate is too light for white text (3.4:1), so text sits on Wine instead.
-- Derived: Ink `#1F2A37` (body text), background `#FFFDF2`, map land `#FFF8D6`, secondary text `#5B6472`, card shadow and borders `#EFE6C4`, map parks `#EEEDC0`, map water `#CBD9E6`, Eat chip text `#B3201D` on `#FFE0DE`. Player ring colours cycle Orange, Slate, Wine, Red (Yellow is too pale on the map).
+- Palette (coolors.co/fff275-ff8c42-ff3c38-a23e48-6c8ead): Orange `#FF8C42` (primary buttons with Ink text, shadow `#D96A26`), Yellow `#FFF275` (active tab, day badge, avatar fallback; shadow `#D9C843`), Red `#FF3C38` (Eat pins, trail), Wine `#A23E48` (title, links, chip text, Google Maps button with white text; shadow `#7A2C35`), Slate `#6C8EAD` (reached checks, Visit pins, map water tint); deep Slate `#4F7393` (active day chip with white text, Visit chip text). Slate is too light for white text (3.4:1), so text sits on Wine instead.
+- Derived: Ink `#1F2A37` (body text), background `#FFF9F4`, map land `#FBF3EA` (warm neutral, not yellow: yellow-tinted surfaces read green), secondary text `#5B6472`, card shadow and borders `#EEDFD5`, map parks `#F6E2D3`, map water `#C3D4E4`, Eat chip text `#B3201D` on `#FFE0DE`. Player ring colours cycle Orange, Slate, Wine, Red (Yellow is too pale on the map).
 - White text on Orange fails contrast (2.8:1), so primary buttons use Ink text (5:1).
 - Fonts: Fredoka 500/600 for headings and buttons, Nunito 400/700 for body.
 - Parts: pill buttons with a 4px solid drop shadow; white list cards, radius 16px, 3px bottom shadow; round avatars with a 3px ring in the player's colour; the group token is a pill of overlapping avatars; photos as white-bordered polaroids tilted ±3–4°.
-- Map: land `#FFF8D6`, roads white, water `#CBD9E6`, parks `#EEEDC0`; place pins are category emoji, greyed out until reached; trail is a dotted Orange line through reached places in reached order, starting at Home.
+- Map: land `#FBF3EA`, roads white, water `#C3D4E4`, parks `#F6E2D3`; place pins are category emoji, greyed out until reached; trail is a dotted Red line through reached places in reached order, starting at Home.
 - All text and icon colours must pass WCAG AA contrast.
 
 ## Architecture
