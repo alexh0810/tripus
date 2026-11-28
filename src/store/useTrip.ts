@@ -16,6 +16,7 @@ export interface TripApi {
   toggleReached(id: string): Promise<void>;
   setMemory(id: string, text: string): Promise<void>;
   addPhotos(placeId: string, files: File[]): Promise<void>;
+  deletePhoto(placeId: string, photoId: string): Promise<void>;
   setAvatar(playerId: string, file: File): Promise<void>;
 }
 
@@ -83,6 +84,11 @@ export function TripProvider({ children, now = Date.now }: { children: ReactNode
         // The trip only points at photos once all of them are stored.
         for (const file of files) ids.push(await putPhoto(await resizeImage(file, PHOTO_MAX)));
         await patchPlace(placeId, (p) => ({ ...p, photoIds: [...p.photoIds, ...ids] }));
+      },
+      async deletePhoto(placeId: string, photoId: string) {
+        // Unlink first: a leftover blob costs space, a dangling id breaks the grid.
+        await patchPlace(placeId, (p) => ({ ...p, photoIds: p.photoIds.filter((x) => x !== photoId) }));
+        await deletePhotos([photoId]);
       },
       async setAvatar(playerId: string, file: File) {
         const id = await putPhoto(await resizeImage(file, AVATAR_MAX));

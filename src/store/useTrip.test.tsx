@@ -85,6 +85,17 @@ test('addPhotos stores each photo and deletePlace removes them', async () => {
   expect(photos.size).toBe(0);
 });
 
+test('deletePhoto removes one photo from the place and from storage', async () => {
+  const { result } = await setup();
+  let id = '';
+  await act(async () => { id = (await result.current.addPlace(newPlace)).id; });
+  await act(() => result.current.addPhotos(id, [new File(['1'], 'a.jpg'), new File(['2'], 'b.jpg')]));
+  const [first, second] = result.current.trip!.places[0].photoIds;
+  await act(() => result.current.deletePhoto(id, first));
+  expect(result.current.trip?.places[0].photoIds).toEqual([second]);
+  expect(photos.size).toBe(1);
+});
+
 test('setAvatar replaces the old avatar photo', async () => {
   const { result } = await setup();
   const playerId = result.current.trip!.players[0].id;

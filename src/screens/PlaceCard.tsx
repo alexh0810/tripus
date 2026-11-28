@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { dayNumber, mapsUrl, plannedDayOf } from '../model/rules';
 import { MEMORY_MAX } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
-import { CameraIcon, CheckIcon, ChevronLeftIcon, EditIcon, ExternalIcon, LocationIcon } from '../ui/icons';
+import { CameraIcon, CheckIcon, ChevronLeftIcon, CloseIcon, EditIcon, ExternalIcon, LocationIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
 import { Polaroid } from '../ui/Polaroid';
 import { dateOfDay } from './dates';
@@ -35,6 +35,12 @@ export function PlaceCard({ store, placeId, onBack, onEdit, onToggle, toast }: P
     const v = text.slice(0, MEMORY_MAX);
     setMemory(v);
     store.setMemory(place!.id, v).catch(() => toast("Couldn't save the note. Try again."));
+  }
+
+  async function deletePhoto(photoId: string) {
+    if (!window.confirm('Delete this photo?')) return;
+    try { await store.deletePhoto(place!.id, photoId); }
+    catch { toast("Couldn't delete that photo. Try again."); }
   }
 
   async function remove() {
@@ -89,7 +95,15 @@ export function PlaceCard({ store, placeId, onBack, onEdit, onToggle, toast }: P
           Memories <span className="text-[15px] font-medium text-muted">· {place.photoIds.length}</span>
         </h2>
         <div className="grid grid-cols-3 gap-3.5">
-          {place.photoIds.map((id, i) => <Polaroid key={id} photoId={id} alt={`Photo at ${place.name}`} index={i} />)}
+          {place.photoIds.map((id, i) => (
+            <div key={id} className="relative">
+              <Polaroid photoId={id} alt={`Photo at ${place.name}`} index={i} />
+              <button type="button" aria-label={`Delete photo ${i + 1}`} onClick={() => deletePhoto(id)}
+                className="absolute -top-3 -right-3 flex size-11 items-center justify-center border-0 bg-transparent p-0">
+                <span className="flex size-7 items-center justify-center rounded-full bg-white text-ink shadow-photo"><CloseIcon width={14} height={14} /></span>
+              </button>
+            </div>
+          ))}
           <label className="relative flex h-[107px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-dash text-[13px] font-bold text-muted">
             <CameraIcon width={26} height={26} />
             Add photos

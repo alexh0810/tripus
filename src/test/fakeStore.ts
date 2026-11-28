@@ -23,6 +23,7 @@ export function fakeStore(trip: Trip | null, over: Partial<Store> = {}): Store {
     toggleReached: vi.fn(async () => {}),
     setMemory: vi.fn(async () => {}),
     addPhotos: vi.fn(async () => {}),
+    deletePhoto: vi.fn(async () => {}),
     setAvatar: vi.fn(async () => {}),
     ...over,
   } as Store;

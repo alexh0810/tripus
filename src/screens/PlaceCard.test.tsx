@@ -111,4 +111,14 @@ describe('PlaceCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit place' }));
     expect(props.onEdit).toHaveBeenCalledWith('a');
   });
+
+  it('deletes a photo after confirming', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const props = setup('b');
+    await userEvent.click(screen.getByRole('button', { name: 'Delete photo 1' }));
+    expect(props.store.deletePhoto).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete photo 2' }));
+    expect(confirm).toHaveBeenLastCalledWith('Delete this photo?');
+    expect(props.store.deletePhoto).toHaveBeenCalledWith('b', 'p2');
+  });
 });
