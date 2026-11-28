@@ -2,11 +2,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { geocode } from '../geo/geocode';
+import { searchPlaces } from '../geo/searchPlaces';
 import { fakeStore } from '../test/fakeStore';
 import { makeTrip } from '../test/fixtures';
 import { AddPlace } from './AddPlace';
 
 vi.mock('../geo/geocode', () => ({ geocode: vi.fn() }));
+vi.mock('../geo/searchPlaces', () => ({ searchPlaces: vi.fn() }));
 vi.mock('../map/PinPicker', async () => {
   const { createElement } = await import('react');
   return {
@@ -15,7 +17,10 @@ vi.mock('../map/PinPicker', async () => {
   };
 });
 
-beforeEach(() => vi.mocked(geocode).mockReset());
+beforeEach(() => {
+  vi.mocked(geocode).mockReset();
+  vi.mocked(searchPlaces).mockReset().mockResolvedValue([]);
+});
 
 function setup(defaultDay?: number) {
   const store = fakeStore(makeTrip());
@@ -92,5 +97,45 @@ describe('AddPlace', () => {
   it('defaults to any day', () => {
     setup();
     expect(screen.getByLabelText('Day')).toHaveDisplayValue('Any day');
+  });
+
+  describe('suggestions', () => {
+    const curry = { name: 'Curry 36', address: 'Mehringdamm 36, 10961 Berlin', area: 'Kreuzberg', lat: 52.4935, lng: 13.3877 };
+
+    it('suggests places near Home as you type the name, and a pick skips the lookup', async () => {
+      vi.mocked(searchPlaces).mockResolvedValue([curry]);
+      const props = setup();
+      await userEvent.type(screen.getByLabelText('Name'), 'Curr');
+      const pick = await screen.findByRole('button', { name: /Curry 36.*Mehringdamm 36/ });
+      expect(searchPlaces).toHaveBeenLastCalledWith('Curr', { lat: 52.5291, lng: 13.4013 }, expect.any(AbortSignal));
+      await userEvent.click(pick);
+      expect(screen.getByLabelText('Name')).toHaveValue('Curry 36');
+      expect(screen.getByLabelText('Address')).toHaveValue('Mehringdamm 36, 10961 Berlin');
+      expect(screen.queryByRole('list', { name: 'Suggestions' })).toBeNull();
+      await userEvent.click(screen.getByRole('button', { name: 'Add to map' }));
+      expect(geocode).not.toHaveBeenCalled();
+      await userEvent.click(await screen.findByRole('button', { name: 'Save place' }));
+      await waitFor(() => expect(props.store.addPlace).toHaveBeenCalledWith(expect.objectContaining({
+        name: 'Curry 36', address: 'Mehringdamm 36, 10961 Berlin', lat: 52.4935, lng: 13.3877,
+      })));
+    });
+
+    it('waits for 3 letters before searching', async () => {
+      setup();
+      await userEvent.type(screen.getByLabelText('Name'), 'Cu');
+      await new Promise(r => setTimeout(r, 400));
+      expect(searchPlaces).not.toHaveBeenCalled();
+    });
+
+    it('looks the address up again once you edit it after a pick', async () => {
+      vi.mocked(searchPlaces).mockResolvedValue([curry]);
+      vi.mocked(geocode).mockResolvedValue({ lat: 52.5, lng: 13.4 });
+      setup();
+      await userEvent.type(screen.getByLabelText('Name'), 'Curr');
+      await userEvent.click(await screen.findByRole('button', { name: /Curry 36/ }));
+      await userEvent.type(screen.getByLabelText('Address'), ' x');
+      await userEvent.click(screen.getByRole('button', { name: 'Add to map' }));
+      expect(geocode).toHaveBeenCalledWith('Mehringdamm 36, 10961 Berlin x', 'Berlin');
+    });
   });
 });

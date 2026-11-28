@@ -19,7 +19,7 @@ A game-style travel itinerary for a group. The group plans places to visit and t
 
 ## Out of scope
 
-Multi-device sync, accounts, per-player movement, time slots or reordering within a day, place search/autocomplete, a one-tap hosted recap link, native app.
+Multi-device sync, accounts, per-player movement, time slots or reordering within a day, a one-tap hosted recap link, native app.
 
 ## Screens
 
@@ -74,7 +74,8 @@ One trip at a time. Photos are stored separately from the trip record as Blobs.
 - **Planned day:** optional 1-based trip day. Unset, or outside the trip after its dates change, means "Any day". A reached place belongs to the day it was reached. The recap still groups by the day a place was reached.
 - **List order:** unreached by `createdAt` ascending, then reached by `reachedAt` descending.
 - **Google Maps link:** `https://www.google.com/maps/search/?api=1&query=<encodeURIComponent(name + ", " + address)>`, opened in a new tab (hands off to the Google Maps app when installed).
-- **Address lookup:** Nominatim search on save, at most 1 request per second, biased to the trip destination. On no result or no signal, the pin drops at the map centre and the user drags it.
+- **Place search:** typing 3+ letters in Name shows up to 5 suggestions from Photon (photon.komoot.io, OpenStreetMap data, allows search-as-you-type), biased to Home, after a 300 ms pause. Picking one fills name and address and uses its coordinates; editing the address afterwards drops them. Offline or no results shows no list.
+- **Address lookup:** when nothing was picked, Nominatim search on "Add to map", at most 1 request per second, biased to the trip destination. On no result or no signal, the pin drops at the map centre and the user drags it.
 - **Photos:** resized on add to max 1600px long edge, JPEG quality ~0.8. Avatars resized to 256px.
 
 ### Recap file

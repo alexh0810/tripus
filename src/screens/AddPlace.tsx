@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { geocode } from '../geo/geocode';
+import { searchPlaces, type PlaceHit } from '../geo/searchPlaces';
 import { PinPicker } from '../map/PinPicker';
 import type { Category, LatLng, Place } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
@@ -25,10 +26,30 @@ export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, t
   const [pin, setPin] = useState<LatLng | null>(null);
   const [missed, setMissed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [hits, setHits] = useState<PlaceHit[]>([]);
+  const [picked, setPicked] = useState<PlaceHit | null>(null);
   const homeSpot = { lat: trip.home.lat, lng: trip.home.lng };
+
+  useEffect(() => {
+    const q = name.trim();
+    if (q.length < 3 || picked?.name === name) { setHits([]); return; }
+    const ctl = new AbortController();
+    const t = window.setTimeout(() => {
+      searchPlaces(q, { lat: trip.home.lat, lng: trip.home.lng }, ctl.signal).then(h => { if (!ctl.signal.aborted) setHits(h); });
+    }, 300);
+    return () => { window.clearTimeout(t); ctl.abort(); };
+  }, [name, picked, trip.home.lat, trip.home.lng]);
+
+  function pick(hit: PlaceHit) {
+    setName(hit.name);
+    setAddress(hit.address);
+    setPicked(hit);
+    setHits([]);
+  }
 
   async function lookUp() {
     if (!name.trim()) { toast('Give the place a name first.'); return; }
+    if (picked) { setMissed(false); setPin({ lat: picked.lat, lng: picked.lng }); return; }
     setBusy(true);
     try {
       const hit = await geocode(address.trim() || name.trim(), trip.destination);
@@ -83,17 +104,32 @@ export function AddPlace({ store, defaultCategory, defaultDay, onDone, onBack, t
         ))}
       </div>
       <label className={LABEL}>Name
-        <input className={`${INPUT} h-12`} value={name} placeholder="e.g. Tempelhofer Feld" onChange={e => setName(e.target.value)} />
+        <input className={`${INPUT} h-12`} value={name} placeholder="Search, e.g. Curry 36" autoComplete="off"
+          onChange={e => setName(e.target.value)} />
       </label>
+      {hits.length > 0 && (
+        <ul aria-label="Suggestions" className="-mt-2 m-0 flex list-none flex-col divide-y divide-line overflow-hidden rounded-[14px] border-2 border-line bg-white p-0">
+          {hits.map(h => (
+            <li key={`${h.lat},${h.lng},${h.name}`}>
+              <button type="button" onClick={() => pick(h)}
+                className="flex min-h-12 w-full flex-col items-start gap-0.5 border-0 bg-transparent px-3.5 py-2 text-left text-ink">
+                <span className="font-bold">{h.name}</span>
+                <span className="text-[13px] text-muted">{h.address || h.area}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <label className={LABEL}>Note
         <textarea className={`${INPUT} resize-none py-3`} rows={3} value={note} placeholder="Why go, what to order, when to arrive"
           onChange={e => setNote(e.target.value)} />
       </label>
       <label className={LABEL}>Address
-        <input className={`${INPUT} h-12`} value={address} placeholder="Street, postcode, city" onChange={e => setAddress(e.target.value)} />
+        <input className={`${INPUT} h-12`} value={address} placeholder="Street, postcode, city"
+          onChange={e => { setAddress(e.target.value); setPicked(null); }} />
       </label>
       <DaySelect trip={trip} label="Day" value={plannedDay} onChange={setPlannedDay} />
-      <p className="m-0 text-sm text-muted">We'll pin it on the map from the address. If it lands in the wrong spot, you can drag the pin.</p>
+      <p className="m-0 text-sm text-muted">Pick a suggestion to fill in the address, or type it yourself. You can drag the pin if it lands in the wrong spot.</p>
       <Button onClick={lookUp} disabled={busy}>Add to map</Button>
     </Page>
   );
