@@ -38,7 +38,7 @@ describe('Itinerary', () => {
   it('shows visits and food together with note and address', () => {
     setup();
     const day1 = within(section(/^Day 1/));
-    expect(day1.getAllByRole('button', { name: /Brandenburger Tor|Curry 36/ }).map(b => b.textContent?.slice(0, 8))).toEqual(['Brandenb', 'Curry 36']);
+    expect(day1.getAllByRole('button', { name: /^(Brandenburger Tor|Curry 36)/ }).map(b => b.textContent?.slice(0, 8))).toEqual(['Brandenb', 'Curry 36']);
     expect(day1.getByText('Bring cash')).toBeInTheDocument();
     expect(day1.getByText('Mehringdamm 36, 10961 Berlin')).toBeInTheDocument();
     expect(day1.getByText('Reached')).toBeInTheDocument();
@@ -73,4 +73,12 @@ describe('Itinerary', () => {
     await userEvent.click(within(nearby).getByRole('button', { name: 'Add East Side Gallery to Day 1' }));
     expect(props.store.updatePlace).toHaveBeenCalledWith('wall', { plannedDay: 1 });
   });
+
+  it('gives unreached places a drag handle and reached ones none', () => {
+    setup();
+    expect(screen.getByRole('button', { name: 'Drag Curry 36' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drag East Side Gallery' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Drag Brandenburger Tor' })).not.toBeInTheDocument();
+  });
 });
+

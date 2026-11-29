@@ -105,3 +105,19 @@ test('setAvatar replaces the old avatar photo', async () => {
   expect(result.current.trip!.players[0].avatarPhotoId).not.toBe(first);
   expect(photos.has(first)).toBe(false);
 });
+
+test('arrange saves day and order, and changing a day later drops the old order', async () => {
+  const { result } = await setup();
+  let a = '', b = '';
+  await act(async () => {
+    a = (await result.current.addPlace(newPlace)).id;
+    b = (await result.current.addPlace(newPlace)).id;
+  });
+  await act(() => result.current.arrange(2, [b, a]));
+  const find = (id: string) => result.current.trip!.places.find(p => p.id === id)!;
+  expect([find(b).plannedDay, find(b).order, find(a).order]).toEqual([2, 0, 1]);
+  await act(() => result.current.updatePlace(b, { plannedDay: 3 }));
+  expect([find(b).plannedDay, find(b).order]).toEqual([3, undefined]);
+  await act(() => result.current.updatePlace(a, { note: 'x' }));
+  expect(find(a).order).toBe(1);
+});

@@ -33,8 +33,11 @@ export const tokenPosition = (trip: Trip): LatLng => {
 export const trailPoints = (trip: Trip): LatLng[] =>
   [trip.home, ...reachedInOrder(trip.places)].map(({ lat, lng }) => ({ lat, lng }));
 
+const UNSET = Number.MAX_SAFE_INTEGER;
+export const byPlan = (a: Place, b: Place) => (a.order ?? UNSET) - (b.order ?? UNSET) || a.createdAt - b.createdAt;
+
 export const sortPlaces = (places: Place[]) => [
-  ...places.filter((p) => p.reachedAt == null).sort((a, b) => a.createdAt - b.createdAt),
+  ...places.filter((p) => p.reachedAt == null).sort(byPlan),
   ...places.filter((p) => p.reachedAt != null).sort((a, b) => b.reachedAt! - a.reachedAt!),
 ];
 
@@ -57,9 +60,9 @@ export function placesForDay(trip: Trip, day: DayFilter) {
 export const defaultDayFilter = (trip: Trip, now = Date.now()): DayFilter =>
   tsToLocalDay(now) < isoToDay(trip.startDate) ? 'all' : currentDay(trip, now);
 
-// One section per trip day, places in the order added, visits and food mixed.
+// One section per trip day, places in planned order (else order added), visits and food mixed.
 export function itinerary(trip: Trip) {
-  const byAdded = (ps: Place[]) => [...ps].sort((a, b) => a.createdAt - b.createdAt);
+  const byAdded = (ps: Place[]) => [...ps].sort(byPlan);
   return {
     days: Array.from({ length: tripDayCount(trip) }, (_, i) => ({
       day: i + 1,
@@ -91,3 +94,11 @@ export function nearbyFor(trip: Trip, day: DayFilter, limit = 3) {
     .sort((a, b) => a.km - b.km)
     .slice(0, limit);
 }
+
+// Puts `ids` on `day` (undefined = any day) in that order; reached places keep their day.
+export const arrangeDay = (places: Place[], day: number | undefined, ids: string[]) =>
+  places.map((p) => {
+    const i = ids.indexOf(p.id);
+    if (i < 0) return p;
+    return p.reachedAt != null ? { ...p, order: i } : { ...p, plannedDay: day, order: i };
+  });

@@ -19,6 +19,7 @@ export function fakeStore(trip: Trip | null, over: Partial<Store> = {}): Store {
       ...input, id: 'new-place', createdAt: Date.now(), memory: '', photoIds: [],
     })),
     updatePlace: vi.fn(async () => {}),
+    arrange: vi.fn(async () => {}),
     deletePlace: vi.fn(async () => {}),
     toggleReached: vi.fn(async () => {}),
     setMemory: vi.fn(async () => {}),

@@ -1,5 +1,6 @@
 import { createContext, createElement, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MEMORY_MAX, PLAYER_COLORS, type NewPlaceInput, type NewTripInput, type Place, type Trip } from '../model/types';
+import { arrangeDay } from '../model/rules';
 import { deletePhotos, loadTrip, putPhoto, saveTrip } from './db';
 import { AVATAR_MAX, PHOTO_MAX, resizeImage } from '../photos/resize';
 import { isStorageNearlyFull } from '../platform/storage';
@@ -12,6 +13,7 @@ export interface TripApi {
   updateTrip(patch: Partial<Omit<Trip, 'id' | 'places'>>): Promise<void>;
   addPlace(input: NewPlaceInput): Promise<Place>;
   updatePlace(id: string, patch: Partial<Omit<Place, 'id'>>): Promise<void>;
+  arrange(day: number | undefined, ids: string[]): Promise<void>;
   deletePlace(id: string): Promise<void>;
   toggleReached(id: string): Promise<void>;
   setMemory(id: string, text: string): Promise<void>;
@@ -69,7 +71,10 @@ export function TripProvider({ children, now = Date.now }: { children: ReactNode
         await mapPlaces((ps) => [...ps, place]);
         return place;
       },
-      updatePlace: (id: string, patch: Partial<Omit<Place, 'id'>>) => patchPlace(id, (p) => ({ ...p, ...patch })),
+      // A place moved to another day drops its old position and goes to the end there.
+      updatePlace: (id: string, patch: Partial<Omit<Place, 'id'>>) => patchPlace(id, (p) =>
+        'plannedDay' in patch && patch.plannedDay !== p.plannedDay ? { ...p, order: undefined, ...patch } : { ...p, ...patch }),
+      arrange: (day: number | undefined, ids: string[]) => mapPlaces((ps) => arrangeDay(ps, day, ids)),
       async deletePlace(id: string) {
         const gone = need().places.find((p) => p.id === id);
         await mapPlaces((ps) => ps.filter((p) => p.id !== id));

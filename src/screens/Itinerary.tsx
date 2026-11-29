@@ -1,21 +1,69 @@
+import { useState, type ReactNode } from 'react';
+import {
+  closestCorners, DndContext, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors,
+  type DragEndEvent, type DragOverEvent, type UniqueIdentifier,
+} from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { defaultDayFilter, itinerary, nearbyFor, plannedDayOf, tripDayCount } from '../model/rules';
 import type { Place, Trip } from '../model/types';
 import { IconButton } from '../ui/Button';
-import { CheckIcon, ChevronLeftIcon, EatIcon, LocationIcon, VisitIcon } from '../ui/icons';
+import { CheckIcon, ChevronLeftIcon, EatIcon, GripIcon, LocationIcon, VisitIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
 import { dateOfDay } from './dates';
 import { Nearby } from './Nearby';
 import type { Store, Toast } from './types';
 
 type Props = { store: Store; onBack: () => void; onOpenPlace: (id: string) => void; onAdd: (day: number) => void; toast: Toast };
+type Lists = Record<string, string[]>; // 'day-1' … 'any' → place ids in order
+
+const ANY = 'any';
+const keyOf = (day: number) => `day-${day}`;
+const dayOfKey = (key: string) => (key === ANY ? undefined : Number(key.slice(4)));
+const listOf = (lists: Lists, id: UniqueIdentifier) =>
+  String(id) in lists ? String(id) : Object.keys(lists).find(k => lists[k].includes(String(id)));
 
 export function Itinerary({ store, onBack, onOpenPlace, onAdd, toast }: Props) {
   const trip = store.trip!;
   const { days, anyDay } = itinerary(trip);
   const today = defaultDayFilter(trip);
-  const move = (id: string, day: number | undefined) =>
-    store.updatePlace(id, { plannedDay: day }).catch(() => toast("Couldn't save that. Try again."));
-  const row = (p: Place) => <Stop key={p.id} trip={trip} place={p} onOpen={onOpenPlace} onMove={move} />;
+  const byId = new Map(trip.places.map(p => [p.id, p]));
+  const saved: Lists = Object.fromEntries([...days.map(d => [keyOf(d.day), d.places.map(p => p.id)]), [ANY, anyDay.map(p => p.id)]]);
+  const [dragging, setDragging] = useState<Lists | null>(null);
+  const lists = dragging ?? saved;
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const fail = () => toast("Couldn't save that. Try again.");
+  const move = (id: string, day: number | undefined) => store.updatePlace(id, { plannedDay: day }).catch(fail);
+
+  // While dragging, a card that crosses into another day moves into that day's list.
+  const onDragOver = ({ active, over }: DragOverEvent) => {
+    if (!over) return;
+    setDragging(l => {
+      const cur = l ?? saved;
+      const from = listOf(cur, active.id), to = listOf(cur, over.id);
+      if (!from || !to || from === to) return cur;
+      const dst = [...cur[to]];
+      const at = dst.indexOf(String(over.id));
+      dst.splice(at < 0 ? dst.length : at, 0, String(active.id));
+      return { ...cur, [from]: cur[from].filter(x => x !== active.id), [to]: dst };
+    });
+  };
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    const cur = lists;
+    setDragging(null);
+    const to = over && listOf(cur, over.id);
+    if (!to) return;
+    const ids = cur[to];
+    const ordered = arrayMove(ids, ids.indexOf(String(active.id)), over.id in cur ? ids.length - 1 : ids.indexOf(String(over.id)));
+    store.arrange(dayOfKey(to), ordered).catch(fail);
+  };
+
+  const cards = (key: string) => lists[key].map(id => byId.get(id)).filter((p): p is Place => p != null)
+    .map(p => <Stop key={p.id} trip={trip} place={p} onOpen={onOpenPlace} onMove={move} />);
 
   return (
     <Page>
@@ -26,30 +74,43 @@ export function Itinerary({ store, onBack, onOpenPlace, onAdd, toast }: Props) {
           {trip.destination} · {dateOfDay(trip, 1)} – {dateOfDay(trip, tripDayCount(trip))}
         </p>
       </div>
-      {days.map(({ day, places }) => (
-        <section key={day} className="flex flex-col gap-2.5">
-          <h2 className="m-0 flex items-center gap-2 font-display text-lg font-semibold">
-            Day {day}<span className="font-body text-[13px] font-normal text-muted">{dateOfDay(trip, day)}</span>
-            {today === day && <span className="ml-auto rounded-full bg-peach px-2.5 py-0.5 text-xs shadow-pop-peach">Today</span>}
-          </h2>
-          {places.map(row)}
-          {places.length === 0 && (
-            <div className="flex items-center justify-between rounded-2xl border-2 border-dashed border-dash px-3.5 py-2">
-              <span className="text-sm text-muted">Nothing planned yet</span>
-              <button type="button" onClick={() => onAdd(day)}
-                className="min-h-11 border-0 bg-transparent p-0 text-sm font-bold text-navy underline">+ Add place</button>
-            </div>
-          )}
-          <Nearby day={day} items={nearbyFor(trip, day)} onPlan={move} />
-        </section>
-      ))}
-      {anyDay.length > 0 && (
-        <section className="flex flex-col gap-2.5">
-          <h2 className="m-0 font-display text-lg font-semibold">Any day</h2>
-          {anyDay.map(row)}
-        </section>
-      )}
+      <DndContext sensors={sensors} collisionDetection={closestCorners}
+        onDragStart={() => setDragging(saved)} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
+        {days.map(({ day }) => (
+          <DayList key={day} id={keyOf(day)} ids={lists[keyOf(day)]}>
+            <h2 className="m-0 flex items-center gap-2 font-display text-lg font-semibold">
+              Day {day}<span className="font-body text-[13px] font-normal text-muted">{dateOfDay(trip, day)}</span>
+              {today === day && <span className="ml-auto rounded-full bg-peach px-2.5 py-0.5 text-xs shadow-pop-peach">Today</span>}
+            </h2>
+            {cards(keyOf(day))}
+            {lists[keyOf(day)].length === 0 && (
+              <div className="flex items-center justify-between rounded-2xl border-2 border-dashed border-dash px-3.5 py-2">
+                <span className="text-sm text-muted">{dragging ? 'Drop here' : 'Nothing planned yet'}</span>
+                {!dragging && <button type="button" onClick={() => onAdd(day)}
+                  className="min-h-11 border-0 bg-transparent p-0 text-sm font-bold text-navy underline">+ Add place</button>}
+              </div>
+            )}
+            {!dragging && <Nearby day={day} items={nearbyFor(trip, day)} onPlan={move} />}
+          </DayList>
+        ))}
+        {(lists[ANY].length > 0 || dragging) && (
+          <DayList id={ANY} ids={lists[ANY]}>
+            <h2 className="m-0 font-display text-lg font-semibold">Any day</h2>
+            {cards(ANY)}
+            {lists[ANY].length === 0 && <div className="rounded-2xl border-2 border-dashed border-dash px-3.5 py-3.5 text-sm text-muted">Drop here</div>}
+          </DayList>
+        )}
+      </DndContext>
     </Page>
+  );
+}
+
+function DayList({ id, ids, children }: { id: string; ids: string[]; children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id });
+  return (
+    <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
+      <section ref={setNodeRef} className="flex flex-col gap-2.5">{children}</section>
+    </SortableContext>
   );
 }
 
@@ -57,12 +118,21 @@ type StopProps = { trip: Trip; place: Place; onOpen: (id: string) => void; onMov
 
 function Stop({ trip, place, onOpen, onMove }: StopProps) {
   const reached = place.reachedAt != null;
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: place.id, disabled: reached });
   const visit = place.category === 'visit';
   const Icon = visit ? VisitIcon : EatIcon;
   return (
-    <div className="relative rounded-2xl bg-white px-3 py-2.5 shadow-card">
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`relative flex items-start rounded-2xl bg-white py-2.5 pr-3 pl-1 shadow-card ${isDragging ? 'z-10 opacity-90 shadow-pop-line' : ''}`}>
+      {reached ? <span className="w-7 flex-none" /> : (
+        <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={`Drag ${place.name}`}
+          className="flex h-9 w-7 flex-none cursor-grab touch-none items-center justify-center border-0 bg-transparent p-0 text-muted">
+          <GripIcon width={18} height={18} />
+        </button>
+      )}
       <button type="button" onClick={() => onOpen(place.id)}
-        className="flex w-full items-start gap-2.5 border-0 bg-transparent p-0 text-left text-ink">
+        className="flex min-w-0 flex-1 items-start gap-2.5 border-0 bg-transparent p-0 text-left text-ink">
         <span className={`flex size-9 flex-none items-center justify-center rounded-full ${visit ? 'bg-visit-tint text-navy' : 'bg-eat-tint text-eat'}`}>
           <Icon width={18} height={18} />
         </span>

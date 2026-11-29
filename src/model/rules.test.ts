@@ -1,4 +1,4 @@
-import { currentDay, defaultDayFilter, itinerary, nearbyFor, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
+import { currentDay, defaultDayFilter, arrangeDay, itinerary, nearbyFor, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
 import type { Place, Trip } from './types';
 
 const place = (over: Partial<Place>): Place => ({
@@ -137,4 +137,25 @@ test('nearbyFor is empty for a day with no places or for all', () => {
   const t = trip([place({ id: 'a' })]);
   expect(nearbyFor(t, 1)).toEqual([]);
   expect(nearbyFor(t, 'all')).toEqual([]);
+});
+
+test('arrangeDay sets day and position, reached places keep their day', () => {
+  const ps = [
+    place({ id: 'a', plannedDay: 2, order: 0 }),
+    place({ id: 'b' }),
+    place({ id: 'r', plannedDay: 3, reachedAt: 5 }),
+    place({ id: 'z', plannedDay: 4 }),
+  ];
+  const out = arrangeDay(ps, 1, ['b', 'r', 'a']);
+  expect(out.map(p => [p.id, p.plannedDay, p.order])).toEqual([['a', 1, 2], ['b', 1, 0], ['r', 3, 1], ['z', 4, undefined]]);
+});
+
+test('itinerary and sortPlaces follow the dragged order, unordered ones after by added', () => {
+  const t = trip([
+    place({ id: 'old', plannedDay: 1, createdAt: 1 }),
+    place({ id: 'second', plannedDay: 1, createdAt: 2, order: 1 }),
+    place({ id: 'first', plannedDay: 1, createdAt: 3, order: 0 }),
+  ]);
+  expect(itinerary(t).days[0].places.map(p => p.id)).toEqual(['first', 'second', 'old']);
+  expect(sortPlaces(t.places).map(p => p.id)).toEqual(['first', 'second', 'old']);
 });

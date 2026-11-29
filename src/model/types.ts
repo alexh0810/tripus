@@ -21,6 +21,7 @@ export interface Place extends LatLng {
   createdAt: number;
   reachedAt?: number;
   plannedDay?: number; // 1-based trip day; unset = any day
+  order?: number; // position within its day, set by dragging; unset sorts after, by createdAt
   memory: string;
   photoIds: string[];
 }
