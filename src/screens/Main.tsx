@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import { TripMap } from '../map/TripMap';
-import { currentDay, dayNumber, placesForDay, plannedDayOf, tripDayCount } from '../model/rules';
+import { currentDay, dayNumber, nearbyFor, placesForDay, plannedDayOf, tripDayCount } from '../model/rules';
 import type { Category, DayFilter, Place, Trip } from '../model/types';
 import { Button, IconButton } from '../ui/Button';
 import { BookIcon, CheckIcon, ChevronRightIcon, EatIcon, ListIcon, SlidersIcon, VisitIcon } from '../ui/icons';
 import { InstallHint } from '../ui/InstallHint';
 import { Sheet } from '../ui/Sheet';
+import { Nearby } from './Nearby';
 import type { Store } from './types';
 
 type Props = {
   store: Store;
+  onPlan: (id: string, day: number) => void;
   hidden?: boolean;
   tab: Category;
   onTab: (c: Category) => void;
@@ -23,7 +25,7 @@ type Props = {
   onEditTrip: () => void;
 };
 
-export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onToggle, onAdd, onRecap, onItinerary, onEditTrip }: Props) {
+export function Main({ store, onPlan, hidden, tab, onTab, day, onDay, onOpenPlace, onToggle, onAdd, onRecap, onItinerary, onEditTrip }: Props) {
   const trip = store.trip!;
   const { planned, anyDay } = placesForDay({ ...trip, places: trip.places.filter(p => p.category === tab) }, day);
   const today = currentDay(trip);
@@ -72,6 +74,7 @@ export function Main({ store, hidden, tab, onTab, day, onDay, onOpenPlace, onTog
       <Sheet header={header}>
         <InstallHint />
         <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{planned.map(row)}</ul>
+        {day !== 'all' && <Nearby day={day} items={nearbyFor(trip, day).filter(s => s.place.category === tab)} onPlan={onPlan} />}
         {anyDay.length > 0 && <>
           <h2 className="m-0 mt-1 text-[13px] font-bold tracking-wide text-muted uppercase">Any day</h2>
           <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{anyDay.map(row)}</ul>

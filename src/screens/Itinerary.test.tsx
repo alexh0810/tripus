@@ -64,4 +64,13 @@ describe('Itinerary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(props.onBack).toHaveBeenCalled();
   });
+
+  it('suggests nearby any-day places under a day and plans them in one tap', async () => {
+    const props = setup();
+    const nearby = screen.getByRole('group', { name: 'Nearby for Day 1' });
+    expect(within(nearby).getByText('East Side Gallery')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Nearby for Day 2' })).not.toBeInTheDocument();
+    await userEvent.click(within(nearby).getByRole('button', { name: 'Add East Side Gallery to Day 1' }));
+    expect(props.store.updatePlace).toHaveBeenCalledWith('wall', { plannedDay: 1 });
+  });
 });

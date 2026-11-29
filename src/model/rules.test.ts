@@ -1,4 +1,4 @@
-import { currentDay, defaultDayFilter, itinerary, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
+import { currentDay, defaultDayFilter, itinerary, nearbyFor, placesForDay, plannedDayOf, dayNumber, mapsUrl, reachedInOrder, sortPlaces, tokenPosition, trailPoints, tripDayCount } from './rules';
 import type { Place, Trip } from './types';
 
 const place = (over: Partial<Place>): Place => ({
@@ -113,4 +113,28 @@ test('itinerary: every trip day in order with places in added order, then any-da
   expect(it.days[1].places.map((p) => p.id)).toEqual(['v2', 'eat2']);
   expect(it.days[3].places).toEqual([]);
   expect(it.anyDay.map((p) => p.id)).toEqual(['any', 'gone']);
+});
+
+test('nearbyFor suggests close any-day places, nearest first, max 3', () => {
+  const anchor = place({ id: 'a', name: 'Reichstag', plannedDay: 1, lat: 52.5186, lng: 13.3762 });
+  const t = trip([
+    anchor,
+    place({ id: 'far', lat: 52.48, lng: 13.42 }),
+    place({ id: 'n2', lat: 52.5186, lng: 13.3862 }), // ~680 m
+    place({ id: 'n1', lat: 52.5186, lng: 13.3812 }), // ~340 m
+    place({ id: 'other', plannedDay: 2, lat: 52.5187, lng: 13.3763 }),
+    place({ id: 'done', reachedAt: local(2026, 12, 8), lat: 52.5187, lng: 13.3763 }),
+    place({ id: 'n3', lat: 52.5186, lng: 13.3912 }),
+    place({ id: 'n4', lat: 52.5186, lng: 13.3962 }),
+  ]);
+  const s = nearbyFor(t, 1);
+  expect(s.map(x => x.place.id)).toEqual(['n1', 'n2', 'n3']);
+  expect(s[0].from.name).toBe('Reichstag');
+  expect(s[0].km).toBeCloseTo(0.34, 1);
+});
+
+test('nearbyFor is empty for a day with no places or for all', () => {
+  const t = trip([place({ id: 'a' })]);
+  expect(nearbyFor(t, 1)).toEqual([]);
+  expect(nearbyFor(t, 'all')).toEqual([]);
 });

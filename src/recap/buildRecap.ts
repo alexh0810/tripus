@@ -1,5 +1,5 @@
 import type { LatLng, Place, Trip } from '../model/types';
-import { dayNumber, reachedInOrder, trailPoints, tripDayCount } from '../model/rules';
+import { dayNumber, distanceKm, reachedInOrder, trailPoints, tripDayCount } from '../model/rules';
 import { getPhoto } from '../store/db';
 import { RECAP_MAX, resizeImage } from '../photos/resize';
 import { blobToDataUrl } from '../platform/base64';
@@ -44,9 +44,7 @@ const mapHeight = (points: LatLng[]) => {
 export function trailKm(points: LatLng[]) {
   let km = 0;
   for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1], b = points[i];
-    const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
-    km += 2 * 6371 * Math.asin(Math.sqrt(h));
+    km += distanceKm(points[i - 1], points[i]);
   }
   return km;
 }

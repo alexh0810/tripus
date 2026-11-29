@@ -68,3 +68,26 @@ export function itinerary(trip: Trip) {
     anyDay: byAdded(trip.places.filter((p) => dayOf(trip, p) == null)),
   };
 }
+
+const rad = (d: number) => (d * Math.PI) / 180;
+// Great-circle distance.
+export function distanceKm(a: LatLng, b: LatLng) {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+export const NEARBY_KM = 1.5;
+// Unreached any-day places within NEARBY_KM of something on this day, closest first.
+export function nearbyFor(trip: Trip, day: DayFilter, limit = 3) {
+  if (day === 'all') return [];
+  const onDay = trip.places.filter((p) => dayOf(trip, p) === day);
+  if (onDay.length === 0) return [];
+  return trip.places
+    .filter((p) => p.reachedAt == null && plannedDayOf(trip, p) == null)
+    .map((place) => onDay
+      .map((from) => ({ place, from, km: distanceKm(from, place) }))
+      .reduce((a, b) => (b.km < a.km ? b : a)))
+    .filter((s) => s.km <= NEARBY_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
+}

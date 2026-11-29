@@ -20,7 +20,7 @@ const trip = makeTrip({
 
 function setup(tab: Category = 'visit', day: DayFilter = 'all', t = trip) {
   const props = {
-    store: fakeStore(t), tab, onTab: vi.fn(), day, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(),
+    store: fakeStore(t), tab, onTab: vi.fn(), day, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onPlan: vi.fn(),
     onAdd: vi.fn(), onRecap: vi.fn(), onItinerary: vi.fn(), onEditTrip: vi.fn(),
   };
   render(<Main {...props} />);
@@ -90,7 +90,7 @@ describe('Main', () => {
   });
 
   it('shows the empty message on an empty tab', () => {
-    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), day: 'all' as const, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onItinerary: vi.fn(), onEditTrip: vi.fn() };
+    const props = { store: fakeStore(makeTrip()), tab: 'eat' as const, onTab: vi.fn(), day: 'all' as const, onDay: vi.fn(), onOpenPlace: vi.fn(), onToggle: vi.fn(), onPlan: vi.fn(), onAdd: vi.fn(), onRecap: vi.fn(), onItinerary: vi.fn(), onEditTrip: vi.fn() };
     render(<Main {...props} />);
     expect(screen.getByText('Nothing here yet. Add your first place.')).toBeInTheDocument();
   });
@@ -142,4 +142,19 @@ describe('Main', () => {
       expect(screen.getByText('Day 2', { selector: 'span' })).toBeInTheDocument();
     });
   });
+
+  it('suggests nearby places of the open tab for a chosen day', async () => {
+    const props = setup('visit', 2);
+    const nearby = screen.getByRole('group', { name: 'Nearby for Day 2' });
+    expect(within(nearby).getByText('East Side Gallery')).toBeInTheDocument();
+    expect(within(nearby).queryByText('Curry 36')).not.toBeInTheDocument();
+    await userEvent.click(within(nearby).getByRole('button', { name: 'Add East Side Gallery to Day 2' }));
+    expect(props.onPlan).toHaveBeenCalledWith('c', 2);
+  });
+
+  it('shows no nearby block when all days are shown', () => {
+    setup('visit', 'all');
+    expect(screen.queryByText('Nearby on your list')).not.toBeInTheDocument();
+  });
 });
+

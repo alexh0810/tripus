@@ -1,9 +1,10 @@
-import { defaultDayFilter, itinerary, plannedDayOf, tripDayCount } from '../model/rules';
+import { defaultDayFilter, itinerary, nearbyFor, plannedDayOf, tripDayCount } from '../model/rules';
 import type { Place, Trip } from '../model/types';
 import { IconButton } from '../ui/Button';
 import { CheckIcon, ChevronLeftIcon, EatIcon, LocationIcon, VisitIcon } from '../ui/icons';
 import { Page } from '../ui/Page';
 import { dateOfDay } from './dates';
+import { Nearby } from './Nearby';
 import type { Store, Toast } from './types';
 
 type Props = { store: Store; onBack: () => void; onOpenPlace: (id: string) => void; onAdd: (day: number) => void; toast: Toast };
@@ -39,6 +40,7 @@ export function Itinerary({ store, onBack, onOpenPlace, onAdd, toast }: Props) {
                 className="min-h-11 border-0 bg-transparent p-0 text-sm font-bold text-navy underline">+ Add place</button>
             </div>
           )}
+          <Nearby day={day} items={nearbyFor(trip, day)} onPlan={move} />
         </section>
       ))}
       {anyDay.length > 0 && (

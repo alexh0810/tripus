@@ -98,6 +98,7 @@ export default function App() {
         onDay={setDay}
         onOpenPlace={id => setScreen({ name: 'place', id })}
         onToggle={toggle}
+        onPlan={(id, d) => store.updatePlace(id, { plannedDay: d }).catch(() => setMessage("Couldn't save that. Try again."))}
         onAdd={() => setScreen({ name: 'add' })}
         onRecap={() => setScreen({ name: 'recap' })}
         onItinerary={toItinerary}
